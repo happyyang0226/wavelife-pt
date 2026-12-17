@@ -147,7 +147,7 @@ nu:{n:'골절 불유합·지연유합',reg:'nu',tool:'psfs',ex:['ankpump','knext
 const RED=['설명되지 않는 체중 감소','쉬어도 낫지 않는 야간통','발열·오한','암 병력','진행하는 저림·근력 약화','대소변 장애','최근 외상 뒤 심한 통증(골절 의심)','붉음·열감·부기 등 감염 징후'];
 const CONTRA=['임신','항응고제 복용 또는 출혈 경향','시술 부위 악성 종양','시술 부위 감염·피부 손상','성장판이 열린 경우(청소년)','심장박동기(시술 부위 가까움)','시술 부위 6주 이내 스테로이드 주사','시술 부위 혈전증'];
 const SE=['없음','피부 붉어짐','멍','부기','통증 일시 악화','저림','점상 출혈'];
-const OBJ=['Pain (통증)','Trigger point (통증 유발점)','Hypertonicity (근긴장 항진)','Tender point (압통점)','Spasm (연축)','Inflammation (염증)','Elevation (거상)','Swelling (부종)','ROM 제한'];
+const OBJ=['Pain (통증)','Trigger point (통증 유발점)','Hypertonicity (근긴장 항진)','Tender point (압통점)','Spasm (연축)','Inflammation (염증)',null,'Swelling (부종)','ROM 제한'];
 const TOOLS={
 spadi:{n:'SPADI',full:'어깨 통증·장애 지수',max:10,dir:-1,mcid:13,mdc:18,unit:'점',lo:'통증 없음·전혀 어렵지 않음',hi:'가장 심한 통증·도움 없이는 불가능',
  items:['통증이 가장 심할 때 통증','아픈 쪽으로 누울 때 통증','높은 선반의 물건에 손을 뻗을 때 통증','목 뒤를 만질 때 통증','아픈 팔로 밀 때 통증','머리 감기','등 씻기','속옷이나 내의 입기','앞단추 셔츠 입기','바지 입기','높은 선반에 물건 올리기','4.5kg 정도 물건 들기','뒷주머니에서 물건 꺼내기']},
@@ -402,7 +402,7 @@ const HX=[['p','P 유발·완화 요인','무엇을 하면 아프고, 무엇을 
 function vHx(p){return `<h2>문진 (PQRST)</h2><p class="mut">칸마다 마이크를 누르고 환자 대답을 그대로 말하면 적혀요.</p>
 <div class="g2">${HX.map(([k,l,h])=>`<div class="card"><label class="f" for="hx-${k}">${l}</label><div class="fld"><textarea id="hx-${k}" data-bind="hx.${k}" placeholder="${h}">${esc(p.hx[k])}</textarea>${micBtn('hx-'+k,'')}</div><p class="heard" id="heard-hx-${k}"></p></div>`).join('')}</div>
 <h3>통증 부위 표시</h3><div class="card"><p class="mut">강도와 소견을 고른 뒤 그림에서 아픈 곳을 누르세요. 환자가 직접 손가락으로 짚어도 돼요.</p>
-<div class="g2"><div><label class="f">강도 (NPRS)</label>${nums('mapVal',mapVal)}</div><div><label class="f" for="mapF">소견</label><select id="mapF">${OBJ.map((o,i)=>`<option value="${i}" ${mapF===i?'selected':''}>${o}</option>`).join('')}</select></div></div>
+<div class="g2"><div><label class="f">강도 (NPRS)</label>${nums('mapVal',mapVal)}</div><div><label class="f" for="mapF">소견</label><select id="mapF">${OBJ.map((o,i)=>!o?'':`<option value="${i}" ${mapF===i?'selected':''}>${o}</option>`).join('')}</select></div></div>
 <div class="bodymap" style="margin-top:12px">${['F','B'].map(v=>`<figure><div data-map="${v}" style="cursor:crosshair">${bodySVG(v,[],(p.painMap||[]).map((m,i)=>({...m,n:i+1})).filter(m=>m.v===v))}</div><figcaption>${v==='F'?'앞':'뒤'}</figcaption></figure>`).join('')}</div>
 ${(p.painMap||[]).length?`<div style="margin-top:10px">${p.painMap.map((m,i)=>`<div class="yn" style="grid-template-columns:1fr auto"><span><b>${i+1}</b> ${mapSide(m)} · ${esc(OBJ[m.f]||'')} · ${m.val}점</span><button data-act="mapdel" data-i="${i}">지우기</button></div>`).join('')}</div>`:'<p class="mut">아직 표시한 곳이 없어요.</p>'}</div>`}
 let mapVal=5,mapF=0;
@@ -447,7 +447,7 @@ function vTx(p){if(soapView!=null)return vSoapDoc(p,soapView);const s=cur(p);con
 <div class="card"><h3 style="margin-top:0"><span>S</span>주관적 정보</h3><div class="fld"><textarea id="so-s" data-bind="soap.s" placeholder="환자가 말한 증상·변화">${esc(s.soap.s)}</textarea>${micBtn('so-s','')}</div><p class="heard" id="heard-so-s"></p>
 <button class="ghost" data-act="autoS">문진에서 가져오기</button></div>
 <div class="card"><h3 style="margin-top:0"><span>O</span>객관적 정보</h3><p class="mut">있으면 ‘있음’을 누르고 부위를 적어요.</p>
-${OBJ.map((o,i)=>{const v=s.soap.o[i];return `<div class="obj"><span>${o}</span>${segBtns('obj.'+i,[[1,'있음'],[0,'없음']],v==null?'':v===false?0:1)}<input aria-label="${o} 부위" placeholder="부위·정도" value="${esc(typeof v==='string'?v:'')}" data-bind="obj.${i}" ${v==null||v===false?'hidden':''}></div>`}).join('')}
+${OBJ.map((o,i)=>{if(!o)return '';const v=s.soap.o[i];return `<div class="obj"><span>${o}</span>${segBtns('obj.'+i,[[1,'있음'],[0,'없음']],v==null?'':v===false?0:1)}<input aria-label="${o} 부위" placeholder="부위·정도" value="${esc(typeof v==='string'?v:'')}" data-bind="obj.${i}" ${v==null||v===false?'hidden':''}></div>`}).join('')}
 <p class="row" style="margin-top:10px">${micBtn('obj','말로 체크')}<span class="mut">예: “통증 뒤꿈치 안쪽, 압통점 있음, 부종 없음”</span></p><p class="heard" id="heard-obj"></p>
 <p class="mut" style="margin-top:8px">충격파 설정·통증 점수는 위의 시술 설정이 O에 함께 기록돼요.</p></div>
 <div class="card"><h3 style="margin-top:0"><span>A</span>평가</h3><div class="fld"><textarea id="so-a" data-bind="soap.a">${esc(s.soap.a)}</textarea>${micBtn('so-a','')}</div><p class="heard" id="heard-so-a"></p><button class="ghost" data-act="autoA">자료로 자동 작성</button></div>
@@ -460,7 +460,7 @@ ${OBJ.map((o,i)=>{const v=s.soap.o[i];return `<div class="obj"><span>${o}</span>
 ${p.sessions.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.date)}</td><td>${esc(x.type)} ${esc(x.en)}${esc(x.unit)} · ${esc(x.hz)}Hz · ${esc(x.shots)}타</td><td>${x.pre??'-'} → ${x.post??'-'}</td><td>${esc((x.se||[]).join(', '))}</td><td>${esc(x.therapist||'-')}${x.sign?' ✓':''}</td><td><div class="row"><button data-act="soapv" data-i="${i}">SOAP 보기</button><button data-act="edit" data-i="${i}">수정</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">아직 기록이 없어요.</p>'}`}
 
 function vSoapDoc(p,i){const s=p.sessions[i],so=s.soap||{o:{}};const d=DX[p.dx];
- const ob=OBJ.map((o,k)=>so.o?.[k]!=null&&so.o[k]!==false?`${o}${typeof so.o[k]==='string'&&so.o[k]?': '+esc(so.o[k]):''}`:'').filter(Boolean);
+ const ob=OBJ.map((o,k)=>o&&so.o?.[k]!=null&&so.o[k]!==false?`${o}${typeof so.o[k]==='string'&&so.o[k]?': '+esc(so.o[k]):''}`:'').filter(Boolean);
  return `<p><button data-act="soapclose">← 시술 기록으로</button></p><div class="card" style="max-width:780px">
 <h2>SOAP 기록 · ${i+1}회차</h2><p class="mut">환자 번호 ${esc(p.id)} · ${esc(p.sex)} ${esc(p.age)}세 · ${esc(s.date)} · ${d?esc(d.n):''} (${p.side==='R'?'오른쪽':p.side==='L'?'왼쪽':'양쪽'})</p>
 <h3>S 주관적 정보</h3><p>${esc(so.s)||'<span class="mut">기록 없음</span>'}</p>
@@ -598,7 +598,7 @@ function parseTx(text,s){const t=norm(text);let m;
  const se=[];if(/멍/.test(t))se.push('멍');if(/붉|발적/.test(t))se.push('피부 붉어짐');if(/부기|부어|붓/.test(t))se.push('부기');if(/저림|저려/.test(t))se.push('저림');if(/악화|더 아/.test(t))se.push('통증 일시 악화');if(/부작용\s*없|반응\s*없/.test(t))se.push('없음');
  if(se.length)s.se=[...new Set(se)];
  if(m=t.match(/운동\D{0,6}?(\d)\s*일/))s.hep=Math.min(7,+m[1])}
-const OBJKEY=[/통증|페인|pain/i,/유발점|트리거|trigger/i,/긴장|하이퍼|토너|hyper/i,/압통|텐더|tender/i,/연축|스패즘|경련|spasm/i,/염증|인플라|inflam/i,/거상|엘리베|elevat/i,/부종|붓|스웰|swell/i,/가동|ROM|범위/i];
+const OBJKEY=[/통증|페인|pain/i,/유발점|트리거|trigger/i,/긴장|하이퍼|토너|hyper/i,/압통|텐더|tender/i,/연축|스패즘|경련|spasm/i,/염증|인플라|inflam/i,/^\b$/,/부종|붓|스웰|swell/i,/가동|ROM|범위/i];
 function parseObj(text,o){text.split(/[,.、]|그리고/).forEach(seg=>{OBJKEY.forEach((re,i)=>{if(!re.test(seg))return;const neg=/없|아니|음성/.test(seg);if(neg){o[i]=false;return}
  const loc=seg.replace(re,'').replace(/있음|있어요|있습니다|있고|있다/g,'').trim();o[i]=loc||1})})}
 function parseScr(text,p){const w=text.replace(/\s/g,'');if(/레드플래그없|레드플레그없|위험신호없/.test(w))RED.forEach((_,i)=>p.red[i]=false);if(/금기없|금기사항없/.test(w))CONTRA.forEach((_,i)=>p.contra[i]=false);
