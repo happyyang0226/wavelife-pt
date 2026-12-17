@@ -433,7 +433,55 @@ ${!p.screened?`<p class="note">확인 전이에요. 해당 항목만 ‘있음�
 <div class="card"><h3 style="margin-top:0">2. 충격파 금기</h3>${list(CONTRA,'contra')}</div></div>
 <p class="row" style="margin-top:14px"><button class="pri" data-act="allclear">모두 해당 없음으로 확인</button>${micBtn('scr','말로 확인')}<span class="mut">예: “레드 플래그 없음, 금기 없음”</span></p><p class="heard" id="heard-scr"></p>`}
 
-function vDx(p){const d=DX[p.dx];return `<h2>진단·증상</h2>
+/* 자동 진단 추천 */
+const KW={
+calc:[['어깨',3],['석회',4],['갑자기',2],['급성',2],['옆으로 누우',1],['밤',1],['팔을 옆으로',1],['팔 들',1]],
+rc:[['어깨',3],['팔 들',2],['팔을 들',2],['머리 위',2],['선반',2],['힘이 빠',1],['힘 빠',1],['밤',1],['회전근',4]],
+lat:[['팔꿈치 바깥',5],['바깥쪽 팔꿈치',5],['팔꿈치',2],['테니스',4],['쥘 때',2],['쥐면',2],['손목을 펴',2],['손목 펴',2],['마우스',1],['비틀',1]],
+med:[['팔꿈치 안쪽',5],['안쪽 팔꿈치',5],['팔꿈치',2],['골프',4],['손목을 굽',2],['손목 굽',2],['새끼손가락',1]],
+pf:[['발바닥',5],['뒤꿈치 안쪽',5],['뒤꿈치',3],['아침 첫',3],['첫발',3],['첫걸음',3],['오래 서',1],['족저',5]],
+ach:[['아킬레스',5],['발목 뒤',4],['뒤꿈치 위',4],['종아리 아래',2],['뻣뻣',1],['달리',1],['계단 오르',1]],
+pat:[['무릎뼈 아래',5],['슬개',5],['무릎',3],['점프',3],['착지',2],['쪼그려',2],['계단 내려',1],['오래 앉',1]],
+gtps:[['엉덩이 바깥',5],['골반 옆',4],['고관절 바깥',4],['허벅지 바깥',2],['옆으로 누우',2],['다리 꼬',2],['계단 오르',1]],
+mtss:[['정강이',5],['신스플린트',5],['정강이 안쪽',3],['달리기',2],['운동량',2],['러닝',2]],
+ham:[['앉는뼈',5],['좌골',5],['엉덩이 아래',4],['허벅지 뒤',4],['햄스트링',5],['오래 앉',2],['가속',2],['달리',1]],
+mps:[['뭉침',3],['뭉쳐',3],['결림',3],['결려',3],['승모',3],['뒷목',2],['날개뼈',2],['단단',2],['퍼지',2],['연관',2],['목',1]],
+nu:[['골절',5],['뼈가 안 붙',6],['불유합',6],['지연유합',6],['수술',2],['핀',2],['깁스',2],['나사',2]]};
+const REG2DX={shoulder:['calc','rc'],elbowLat:['lat'],elbowMed:['med'],hipLat:['gtps'],patellar:['pat'],shin:['mtss'],heel:['pf'],achilles:['ach'],hamstring:['ham'],mps:['mps']};
+function hits(text,kw){const t=text.replace(/\s+/g,''),k=kw.replace(/\s+/g,'');let i=t.indexOf(k);while(i>=0){if(!/않|없|아니/.test(t.slice(i+k.length,i+k.length+4)))return true;i=t.indexOf(k,i+1)}return false}
+function suggestDx(p){const h=p.hx||{};const text=[h.p,h.q,h.r,h.s,h.t,h.onset,h.prev].filter(Boolean).join(' ');const job=String(p.job||'');
+ const sc={},why={};Object.keys(DX).forEach(k=>{sc[k]=0;why[k]=[]});const add=(k,v,w)=>{sc[k]+=v;if(!why[k].includes(w))why[k].push(w)};
+ for(const k in KW)for(const [w,v] of KW[k])if(hits(text,w))add(k,v,`문진 “${w}”`);
+ (p.painMap||[]).forEach(m=>{let best=null,bd=1e9;for(const r in REG2DX){const g=REG[r];if(g.v!==m.v)continue;for(const sg of [1,-1]){const x=m.v==='F'?80-g.dx*sg:80+g.dx*sg;const d=Math.hypot(x-m.x,g.y-m.y);if(d<bd){bd=d;best=r}}}
+  if(best&&bd<26)REG2DX[best].forEach(k=>add(k,best==='shoulder'?4:6,`통증 부위 표시(${mapSide(m)})`))});
+ const age=+p.age||0;
+ if(age>=40&&age<=65){add('calc',1,`나이 ${age}세`);add('rc',1,`나이 ${age}세`);add('pf',0.5,`나이 ${age}세`);add('gtps',0.5,`나이 ${age}세`)}
+ if(age&&age<35){add('pat',0.5,`나이 ${age}세`);add('mtss',0.5,`나이 ${age}세`)}
+ if(p.sex==='여'&&age>=40)add('gtps',0.5,'40세 이상 여성');
+ if(/달리|러닝|마라톤|육상|군인/.test(job)){add('mtss',1,`직업 ${job}`);add('ach',1,`직업 ${job}`);add('ham',0.5,`직업 ${job}`)}
+ if(/배구|농구|점프|무용|발레/.test(job))add('pat',1.5,`직업 ${job}`);
+ if(/골프/.test(job))add('med',1,`직업 ${job}`);if(/테니스|요리|목수|미용|주방/.test(job))add('lat',1,`직업 ${job}`);
+ if(/사무|컴퓨터|프로그래|운전/.test(job)){add('mps',0.5,`직업 ${job}`);add('lat',0.5,`직업 ${job}`)}
+ if(/서서|판매|간호|교사|조리/.test(job))add('pf',1,`직업 ${job}`);
+ const list=Object.keys(sc).map(k=>({k,score:sc[k],why:why[k]})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);const tot=list.reduce((a,x)=>a+x.score,0)||1;list.forEach(x=>x.pct=Math.round(x.score/tot*100));
+ let side=null;const sides=(p.painMap||[]).map(m=>(m.v==='F')===(m.x<80)?'R':'L');if(sides.length)side=sides.every(x=>x==='R')?'R':sides.every(x=>x==='L')?'L':'B';
+ else if(/양쪽|양측/.test(text))side='B';else if(/오른/.test(text)&&!/왼/.test(text))side='R';else if(/왼/.test(text)&&!/오른/.test(text))side='L';
+ const red=RED.filter((_,i)=>p.red[i]),contra=CONTRA.filter((_,i)=>p.contra[i]);
+ return{list:list.slice(0,3),side,red,contra,enough:!!list.length&&list[0].score>=4}}
+function autoDx(p){if(!p||(p.dx&&!p.dxAuto))return;const g=suggestDx(p);if(g.red.length||!g.enough)return;const top=g.list[0].k;
+ if(p.dx!==top){p.dx=top;p.sx={};p.svTool=null;delete p._draft}if(g.side)p.side=g.side;p.dxAuto=true;save()}
+function vSuggest(p){const g=suggestDx(p);
+ if(g.red.length)return `<div class="alert" style="margin-bottom:14px"><b>레드 플래그 ${g.red.length}개</b>(${esc(g.red.join(', '))}) — 진단 자동 결정을 멈췄어요. 의사 의뢰를 먼저 고려하세요.</div>`;
+ if(!g.list.length)return `<p class="note" style="margin-bottom:14px">자동 진단을 하려면 문진(PQRST)을 적거나 통증 부위를 표시해 주세요.</p>`;
+ const top=g.list[0];return `<div class="card" style="margin-bottom:14px;border-color:var(--green2)"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${p.dxAuto&&p.dx===top.k?'자동으로 정한 진단':'가장 관련 있는 진단'}: ${DX[top.k].n} <span class="badge b-good">${top.pct}%</span></h3>
+${p.dx!==top.k?`<button class="pri" data-act="dxsug" data-k="${top.k}">이 진단으로 정하기</button>`:''}</div>
+<p class="mut" style="margin:8px 0 4px">근거: ${esc(top.why.slice(0,6).join(' · '))}</p>
+${g.list.length>1?`<p class="mut" style="margin:0">다른 후보: ${g.list.slice(1).map(x=>`<button class="ghost" data-act="dxsug" data-k="${x.k}" style="min-height:36px;padding:4px 10px">${DX[x.k].n} ${x.pct}%</button>`).join(' ')}</p>`:''}
+${!g.enough?'<p class="mut">근거가 아직 적어서 자동으로 정하지 않았어요. 문진을 더 적거나 통증 부위를 표시하면 정확해져요.</p>':''}
+${g.contra.length?`<p class="alert" style="margin-top:8px">충격파 금기 ${g.contra.length}개(${esc(g.contra.join(', '))}) — 진단과 별개로 시술은 보류하세요.</p>`:''}
+<p class="mut" style="margin:8px 0 0;font-size:13px">문진 내용과 통증 부위, 나이·직업으로 점수를 매긴 참고용 추천이에요. 최종 진단은 의사 소견과 치료사 판단으로 정해 주세요.</p></div>`}
+function vDx(p){autoDx(p);const d=DX[p.dx];return `<h2>진단·증상</h2>
+${vSuggest(p)}
 <div class="dx">${Object.entries(DX).map(([k,v])=>`<button data-act="dx" data-k="${k}" aria-pressed="${p.dx===k}">${v.n}</button>`).join('')}</div>
 <h3>부위</h3>${segBtns('side',[['R','오른쪽'],['L','왼쪽'],['B','양쪽']],p.side)}
 ${d?`<div class="g2" style="margin-top:14px"><div class="card chk"><h3 style="margin-top:0">${d.n} 주요 증상</h3>
@@ -660,7 +708,7 @@ document.addEventListener('click',e=>{const mp=e.target.closest('[data-map]');if
   const[o,k]=getTarget(f);setPath(o,k,v);if(/^(red|contra)\./.test(f))p.screened=today();save();render();return}
  if(a==='se'){const s=cur(p),v=b.dataset.v;if(v==='없음')s.se=s.se.includes('없음')?[]:['없음'];else{s.se=s.se.filter(x=>x!=='없음');s.se=s.se.includes(v)?s.se.filter(x=>x!==v):[...s.se,v]}save();render();return}
  if(a==='newPt'){}
- if(a==='dx'){p.dx=b.dataset.k;p.sx={};p.svTool=null;delete p._draft;save();render();return}
+ if(a==='dx'||a==='dxsug'){if(p.dx!==b.dataset.k){p.sx={};p.svTool=null;delete p._draft}p.dx=b.dataset.k;p.dxAuto=false;const g=suggestDx(p);if(a==='dxsug'&&g.side)p.side=g.side;save();render();return}
  if(a==='allclear'){RED.forEach((_,i)=>p.red[i]=false);CONTRA.forEach((_,i)=>p.contra[i]=false);p.screened=today();save();render();return}
  if(a==='saveS'){const s=cur(p);if(s.pre==null&&!s.shots){toast('설정이나 통증 점수를 넣어 주세요.');return}
   if(editIdx==null){p.sessions.push(s);delete p._draft}editIdx=null;save();toast('저장했어요.');render();return}
