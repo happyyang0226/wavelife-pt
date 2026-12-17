@@ -107,7 +107,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const APP_URL=location.origin+location.pathname;
+const APP_URL=window.claude?'https://wavelife-pt.vercel.app/':location.origin+location.pathname;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -219,11 +219,11 @@ function seed(){const p={id:'P-0001',demo:true,sex:'여',age:52,job:'사무직',
  hep:[{id:'pfraise',sets:3,reps:12},{id:'calfwall',sets:1,reps:3},{id:'pftowel',sets:1,reps:3}]};
  return {patients:{[p.id]:p},cur:p.id,ref:{},therapist:''}}
 function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return null}
-let USER=null,SB=null,syncErr='',flushT=null,setDirty=false;const dirty=new Set();
+let LOCAL=false,USER=null,SB=null,syncErr='',flushT=null,setDirty=false;const dirty=new Set();
 const SB_URL='https://chtxotqkvjjrpekqbnop.supabase.co',SB_KEY='sb_publishable_CpPXd1_hPddQxXvs9N254g_2EVzYD_4';
 try{SB=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 function save(){try{if(USER)localStorage.setItem(KEY+'-'+USER.id,JSON.stringify(S))}catch(e){}if(S.cur)dirty.add(S.cur);setDirty=true;syncBadge('저장 중…');clearTimeout(flushT);flushT=setTimeout(flush,900)}
-async function flush(){if(!SB||!USER)return;const ids=[...dirty];dirty.clear();
+async function flush(){if(LOCAL){syncBadge('이 기기에 저장됨');return}if(!SB||!USER)return;const ids=[...dirty];dirty.clear();
  for(const id of ids){const p=S.patients[id];if(p)await pushPatient(p)}
  if(setDirty){setDirty=false;const r=await SB.from('settings').upsert({owner:USER.id,data:{ref:S.ref,therapist:S.therapist,cur:S.cur},updated_at:new Date().toISOString()});if(r.error){syncErr=r.error.message;setDirty=true}}
  if(syncErr){syncBadge('저장 실패 · 다시 시도 중');syncErr='';clearTimeout(flushT);flushT=setTimeout(flush,5000)}else syncBadge('저장됨')}
@@ -410,7 +410,7 @@ function vInfo(p){return `<h2>환자 정보</h2><p class="mut">이름은 적지 
 <div class="card"><h3 style="margin-top:0">진행 상황</h3>${progressList(p)}</div></div>
 <h3>자료 관리</h3><div class="card row"><button data-act="export">백업 파일 저장</button><label class="mut" for="imp" style="margin:0">백업 불러오기</label><input id="imp" type="file" accept="application/json" style="width:auto">
 <span style="flex:1"></span><button class="dan" data-act="del">${delArm?'한 번 더 누르면 삭제':'이 환자 삭제'}</button></div>
-<p class="mut">기록은 로그인한 치료사 계정으로 서버(서울 리전)에 저장되고, 본인만 볼 수 있어요. 백업 파일도 받아 둘 수 있어요.</p>`}
+<p class="mut">${LOCAL?'미리보기 화면이라 기록은 이 기기의 브라우저에만 저장돼요. 서버 저장은 배포된 웹앱에서 로그인해 쓰세요.':'기록은 로그인한 치료사 계정으로 서버(서울 리전)에 저장되고, 본인만 볼 수 있어요. 백업 파일도 받아 둘 수 있어요.'}</p>`}
 let delArm=false;
 function progressList(p){const it=[['문진',Object.values(p.hx||{}).some(Boolean)],['안전 확인',!!p.screened],['진단',!!p.dx],['시술 기록',p.sessions.length+'회'],['기능 설문',p.surveys.length+'회'],['가정운동',p.hep.length?p.hep.length+'개':'']];
  return it.map(([l,v])=>`<div class="yn" style="grid-template-columns:1fr auto"><span>${l}</span><span class="badge ${v?'b-good':''}">${v===true?'완료':v||'아직'}</span></div>`).join('')}
@@ -543,8 +543,8 @@ function vHep(p){const rec=DX[p.dx]?.ex||[];const sel=new Map(p.hep.map(h=>[h.id
 function hepTok(p){if(!p.hepToken){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=crypto.getRandomValues(new Uint8Array(16));p.hepToken='K'+[...a].map(x=>c[x%c.length]).join('');save()}return p.hepToken}
 const hepCode=p=>'hep-'+hepTok(p)+'-'+p.hep.map(h=>`${h.id}${h.sets}x${h.reps}`).join('-');
 let progT=null;
-function pushProgram(p){if(!SB||!USER||!p||!p.hep.length)return;clearTimeout(progT);progT=setTimeout(async()=>{const r=await SB.from('hep_programs').upsert({token:hepTok(p),patient_code:p.id,items:p.hep});if(r.error)toast('운동 프로그램을 서버에 저장하지 못했어요.')},600)}
-async function loadHepLogs(p){const el=document.getElementById('hepLogs');if(!el||!SB||!p.hepToken)return;
+function pushProgram(p){if(LOCAL||!SB||!USER||!p||!p.hep.length)return;clearTimeout(progT);progT=setTimeout(async()=>{const r=await SB.from('hep_programs').upsert({token:hepTok(p),patient_code:p.id,items:p.hep});if(r.error)toast('운동 프로그램을 서버에 저장하지 못했어요.')},600)}
+async function loadHepLogs(p){const el=document.getElementById('hepLogs');if(!el)return;if(LOCAL){el.textContent='미리보기에서는 환자 기록을 받을 수 없어요. 배포된 웹앱에서 확인하세요.';return}if(!SB||!p.hepToken)return;
  const r=await SB.from('hep_logs').select('day,pain').eq('token',p.hepToken).gte('day',dayAdd(-13));if(r.error){el.textContent='기록을 불러오지 못했어요.';return}
  const rows=r.data||[];const log={};rows.forEach(x=>log[x.day]=x);const days=[...Array(14)].map((_,i)=>dayAdd(i-13)),wk=days.slice(7).filter(d=>log[d]).length;
  const pains=rows.map(x=>x.pain).filter(x=>x!=null),avg=pains.length?(pains.reduce((a,b)=>a+b,0)/pains.length).toFixed(1):'-';
@@ -725,7 +725,8 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='authF')return;e.p
 async function startUser(){$('.pt').hidden=true;$('#nav').innerHTML='';$('#main').innerHTML='<p>기록을 불러오는 중…</p>';
  try{await loadRemote()}catch(e){try{S=JSON.parse(localStorage.getItem(KEY+'-'+USER.id))||S}catch(x){}toast('서버에서 불러오지 못해 이 기기에 저장된 기록을 보여 줘요.')}render()}
 $('#logout').onclick=()=>{SB?.auth.signOut()};
-function boot(){if(!SB){render();return}
+function boot(){if(!SB||window.claude){LOCAL=true;USER={id:'local'};try{S=JSON.parse(localStorage.getItem(KEY+'-local'))||null}catch(e){S=null}
+  if(!S||!S.patients||!Object.keys(S.patients).length){const d=seed();S=d}$('#logout').hidden=true;render();syncBadge('이 기기에 저장됨');return}
  SB.auth.onAuthStateChange((ev,session)=>{const u=session?.user||null;if(ev!=='INITIAL_SESSION'&&(u?.id||null)===(USER?.id||null))return;USER=u;
   if(USER)setTimeout(startUser,0);else{S={patients:{},cur:null,ref:{},therapist:''};render()}});
  render()}
