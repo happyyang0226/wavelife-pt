@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#00463c">
+<style>[hidden]{display:none!important}body{margin:0}</style>
+<title>웨이브 라이프</title>
+<meta name="claude:search" content="웨이브 라이프는 체외충격파 치료실에서 쓰는 환자 기록 웹앱입니다. 환자 번호로 문진(PQRST), 레드 플래그와 금기 확인, 진단별 증상 체크, 회차별 시술 설정과 SOAP 기록·서명을 말로 입력하고, 기능 설문을 읽어 주며 점수를 매깁니다. 몸 그림과 그래프로 경과를 보여 주고, 그림과 음성 안내가 있는 가정운동을 QR로 보내고 환자가 자주 묻는 질문에 답합니다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#10201b,#e6eee9);--mut:light-dark(#566661,#9bb0a8);
+--line:light-dark(#d9e2de,#26342f);--card:light-dark(#f4f7f5,#152019);--green:#00463c;--green2:light-dark(#00463c,#9be0c8);
+--lime:light-dark(#e6f5c8,#253a22);--limeink:light-dark(#20400f,#d9f2b0);--coral:#ff6f59;--coralbg:light-dark(#ffe6e1,#3a1d18);
+--fig:light-dark(#10201b,#e6eee9);--fig2:light-dark(#a9b8b2,#4f625b);--btn:light-dark(#00463c,#c9ec92);--btnink:light-dark(#ffffff,#0e1513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:"Inter Tight","Noto Sans KR",sans-serif;line-height:1.15;margin:0}
+h2{font-size:24px;margin-bottom:6px}h3{font-size:17px;margin:18px 0 8px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--green);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:0}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-bottom:14px}
+.top h1{font-size:30px;color:#fff}.top p{margin:2px 0 0;color:#cfe8dc;font-size:14px}
+.pt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pt select{background:#e6f5c8;color:#00463c;border:0;font-weight:600}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;background:transparent;color:#cfe8dc;border:0;border-radius:10px 10px 0 0;padding:10px 14px;font-weight:600;min-height:44px}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+nav b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.18);font-size:12px;margin-right:6px}
+nav button[aria-current=true] b{background:var(--green);color:#fff}
+main{padding-block:22px 60px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #7cc4ad;outline-offset:2px}
+.pri{background:var(--btn);color:var(--btnink);border-color:transparent;font-weight:600}
+.ghost{background:transparent}
+.dan{background:var(--coralbg);border-color:var(--coral);color:light-dark(#8a1f10,#ffb3a6)}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:76px;resize:vertical}
+label.f{display:block;font-size:14px;color:var(--mut);font-weight:500;margin-bottom:4px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.g2{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent}
+.mut{color:var(--mut);font-size:14px}
+.note{background:var(--lime);color:var(--limeink);border-radius:12px;padding:10px 14px;font-size:14px}
+.alert{background:var(--coralbg);border:1px solid var(--coral);border-radius:12px;padding:12px 14px}
+.ok{background:var(--lime);color:var(--limeink);border-radius:12px;padding:12px 14px}
+.mic{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.mic svg,.spk svg{width:20px;height:20px}
+.mic.on{background:var(--coral);color:#fff;border-color:transparent;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,111,89,.25)}}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.yn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.yn .seg button{min-width:64px}
+.yn.y{background:linear-gradient(90deg,var(--coralbg),transparent);}
+.chk .yn.y{background:linear-gradient(90deg,var(--lime),transparent)}
+.dx{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.dx button{text-align:left;min-height:56px}.dx button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+.nums{display:flex;flex-wrap:wrap;gap:4px}.nums button{min-width:44px;padding:6px}
+.nums button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line)}
+.b-good{background:var(--lime);color:var(--limeink);border-color:transparent}.b-bad{background:var(--coralbg);color:light-dark(#8a1f10,#ffb3a6);border-color:transparent}
+.big{font-family:"Inter Tight",sans-serif;font-size:40px;font-weight:700;line-height:1}
+.bodymap{display:flex;gap:12px;justify-content:center}
+.bodymap figure{margin:0;text-align:center}.bodymap figcaption{font-size:13px;color:var(--mut)}
+.bodymap svg{width:min(42vw,170px);height:auto}
+.chart{width:100%;height:230px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+.ex{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
+.ex svg{width:120px;height:116px;background:var(--bg);border-radius:12px;border:1px solid var(--line)}
+.player{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:9;padding:16px}
+.player .card{width:min(560px,100%);background:var(--bg);text-align:center;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.player svg{width:100%;max-width:420px;height:auto}
+.counter{font-family:"Inter Tight",sans-serif;font-size:64px;font-weight:700;line-height:1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal div{border-radius:10px;padding:6px 2px;text-align:center;font-size:13px;border:1px solid var(--line)}
+.cal div.d{background:var(--btn);color:var(--btnink);border-color:transparent}
+.sig{width:100%;height:150px;border:1px dashed var(--mut);border-radius:12px;background:light-dark(#fff,#0b1110);touch-action:none;display:block}
+.soapgrid{display:grid;gap:14px}
+.soap h3{display:flex;gap:10px;align-items:center}.soap h3 span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--green);color:#fff;font-size:16px}
+.obj{display:grid;grid-template-columns:minmax(0,170px) auto minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+@media(max-width:560px){.obj{grid-template-columns:minmax(0,1fr) auto}.obj input{grid-column:1/-1}}
+.heard{font-size:14px;color:var(--mut);min-height:20px}
+.qbox{text-align:center;padding:22px 12px}.qbox .q{font-size:22px;font-weight:600;margin:10px 0 6px}
+.qbox .nums{justify-content:center}
+.pview .card{font-size:17px}
+.hidden{display:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:12px}.stack td:empty{display:none}.top h1{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+</head><body>
+<header id="hdr"><div class="wrap">
+<div class="top"><div><h1>웨이브 라이프</h1><p>충격파 치료 기록 · 문진부터 경과·가정운동까지 말로 기록해요</p></div>
+<div class="pt" hidden><label for="ptSel" class="mut" style="color:#cfe8dc">환자 번호</label><select id="ptSel" style="width:auto;min-width:150px"></select><button id="newPt" class="pri" style="background:#e6f5c8;color:#00463c">새 환자</button><span id="sync" style="color:#cfe8dc;font-size:13px"></span><button id="logout" class="ghost" style="color:#fff;border-color:rgba(255,255,255,.4)">로그아웃</button></div></div>
+<nav id="nav"></nav></div></header>
+<main class="wrap" id="main"><p>불러오는 중…</p></main>
+<div id="layer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const APP_URL=location.origin+location.pathname;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const dayAdd=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const md=s=>{const [,m,d]=String(s).split('-');return `${+m}/${+d}`};
+const ICON={mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>'};
+
+/* ---------- 기준 자료 ---------- */
+const DX={
+calc:{n:'석회성 어깨 건염',reg:'shoulder',tool:'spadi',ex:['shpend','shwall','shrow'],pre:{type:'집중형',en:0.20,unit:'mJ/mm²',hz:4,shots:2000,int:'주 1회 · 3~4회'},
+ sx:['팔을 옆으로 들 때 60~120° 사이에서 통증','아픈 쪽으로 누우면 밤에 아픔','갑자기 심해진 급성 통증이 있었음','어깨 바깥쪽 누르면 아픔','영상에서 석회 확인']},
+rc:{n:'회전근개 건병증(석회 없음)',reg:'shoulder',tool:'spadi',ex:['shpend','shwall','shrow'],pre:{type:'방사형',en:2.0,unit:'bar',hz:8,shots:2000,int:'주 1회 · 3~5회'},
+ sx:['팔을 들 때 중간 범위 통증','저항 바깥돌림 시 통증','머리 위 동작 시 통증','밤에 아픔','힘이 빠지는 느낌']},
+lat:{n:'외측상과염(테니스 엘보)',reg:'elbowLat',tool:'prtee',ex:['elecc','elstr','grip'],pre:{type:'방사형',en:2.0,unit:'bar',hz:8,shots:2000,int:'주 1회 · 3~5회'},
+ sx:['팔꿈치 바깥쪽 누르면 아픔','물건 쥘 때 통증','저항 손목 펴기 시 통증','가운데 손가락 저항 펴기 시 통증','악력이 줄었음']},
+med:{n:'내측상과염(골프 엘보)',reg:'elbowMed',tool:'prtee',ex:['emecc','emstr','grip'],pre:{type:'방사형',en:2.0,unit:'bar',hz:8,shots:2000,int:'주 1회 · 3~5회'},
+ sx:['팔꿈치 안쪽 누르면 아픔','저항 손목 굽히기 시 통증','저항 아래팔 엎침 시 통증','쥐기 동작 시 통증','넷째·다섯째 손가락 저림(척골신경 확인)']},
+pf:{n:'족저근막염',reg:'heel',tool:'ffi',ex:['pfraise','calfwall','pftowel'],pre:{type:'방사형',en:2.5,unit:'bar',hz:10,shots:2000,int:'주 1회 · 3~5회'},
+ sx:['아침 첫발 디딜 때 통증','오래 앉았다 일어나 첫걸음 통증','뒤꿈치 안쪽 누르면 아픔','오래 서 있거나 걸은 뒤 악화','엄지발가락 젖힐 때 통증']},
+ach:{n:'아킬레스건병증',reg:'achilles',tool:'visaa',ex:['acecc','aciso','calfwall'],pre:{type:'방사형',en:2.5,unit:'bar',hz:8,shots:2000,int:'주 1회 · 3~5회'},
+ sx:['아침에 뻣뻣함','뛰거나 계단 오를 때 통증','힘줄이 두꺼워지거나 멍울','뒤꿈치 위 2~6cm 누르면 아픔','한발 뒤꿈치 들기 시 통증·약화']},
+pat:{n:'슬개건병증',reg:'patellar',tool:'visap',ex:['wallsit','squat','knext'],pre:{type:'방사형',en:2.5,unit:'bar',hz:8,shots:2000,int:'주 1회 · 3~5회'},
+ sx:['무릎뼈 바로 아래 누르면 아픔','점프·착지 시 통증','쪼그려 앉을 때 통증','오래 앉아 있으면 아픔','운동 초반 아프다 줄었다 다시 악화']},
+gtps:{n:'대전자 통증 증후군',reg:'hipLat',tool:'visag',ex:['bridge','sideabd','wallsit'],pre:{type:'방사형',en:3.0,unit:'bar',hz:8,shots:2000,int:'주 1회 · 3~5회'},
+ sx:['엉덩이 바깥쪽 누르면 아픔','아픈 쪽으로 누우면 아픔','계단 오를 때 통증','한발로 30초 서 있으면 통증','다리 꼬고 앉으면 통증']},
+mtss:{n:'경골 내측 스트레스 증후군',reg:'shin',tool:'lefs',ex:['heelraise','toeraise','calfwall'],pre:{type:'방사형',en:2.5,unit:'bar',hz:8,shots:2000,int:'주 1회 · 3~5회'},
+ sx:['정강이 안쪽 아래 1/3에 5cm 이상 넓게 압통','운동 시작할 때 통증','운동량을 늘린 뒤 시작','쉬면 나아짐','한 점에 국한된 심한 압통(피로골절 확인)']},
+ham:{n:'근위 햄스트링 건병증',reg:'hamstring',tool:'lefs',ex:['bridge','prone','squat'],pre:{type:'방사형',en:3.0,unit:'bar',hz:8,shots:2500,int:'주 1회 · 3~5회'},
+ sx:['엉덩이 아래 앉는뼈 부위 통증','오래 앉아 있으면 아픔','달리기·가속할 때 통증','숙이며 다리 뻗을 때 통증','저항 무릎 굽히기 시 통증']},
+mps:{n:'근막통증 증후군',reg:'mps',tool:'psfs',ex:['chin','shrow','shwall'],pre:{type:'방사형',en:2.0,unit:'bar',hz:10,shots:1500,int:'주 1~2회 · 3~5회'},
+ sx:['단단한 띠 안에 통증 유발점','누르면 퍼지는 연관통','국소 연축 반응','관절 운동 범위 제한','근력 약화 없이 통증']},
+nu:{n:'골절 불유합·지연유합',reg:'nu',tool:'psfs',ex:['ankpump','knext','heelraise'],pre:{type:'집중형',en:0.40,unit:'mJ/mm²',hz:4,shots:3000,int:'의사 처방에 따라 1~3회'},
+ sx:['골절 후 3개월 이상 지남','골절 부위 지속 통증','체중 실을 때 통증','영상 소견 의사 확인','내고정물 있음']}};
+const RED=['설명되지 않는 체중 감소','쉬어도 낫지 않는 야간통','발열·오한','암 병력','진행하는 저림·근력 약화','대소변 장애','최근 외상 뒤 심한 통증(골절 의심)','붉음·열감·부기 등 감염 징후'];
+const CONTRA=['임신','항응고제 복용 또는 출혈 경향','시술 부위 악성 종양','시술 부위 감염·피부 손상','성장판이 열린 경우(청소년)','심장박동기(시술 부위 가까움)','시술 부위 6주 이내 스테로이드 주사','시술 부위 혈전증'];
+const SE=['없음','피부 붉어짐','멍','부기','통증 일시 악화','저림','점상 출혈'];
+const OBJ=['Pain (통증)','Trigger point (통증 유발점)','Hypertonicity (근긴장 항진)','Tender point (압통점)','Spasm (연축)','Inflammation (염증)','Elevation (거상)','Swelling (부종)','ROM 제한'];
+const TOOLS={
+spadi:{n:'SPADI',full:'어깨 통증·장애 지수',max:10,dir:-1,mcid:13,mdc:18,unit:'점',lo:'통증 없음·전혀 어렵지 않음',hi:'가장 심한 통증·도움 없이는 불가능',
+ items:['통증이 가장 심할 때 통증','아픈 쪽으로 누울 때 통증','높은 선반의 물건에 손을 뻗을 때 통증','목 뒤를 만질 때 통증','아픈 팔로 밀 때 통증','머리 감기','등 씻기','속옷이나 내의 입기','앞단추 셔츠 입기','바지 입기','높은 선반에 물건 올리기','4.5kg 정도 물건 들기','뒷주머니에서 물건 꺼내기']},
+prtee:{n:'PRTEE',full:'환자 평가 테니스 엘보 지수',max:10,dir:-1,mcid:11,mdc:11,unit:'점',lo:'통증 없음·어렵지 않음',hi:'가장 심한 통증·할 수 없음',
+ items:['쉬고 있을 때 통증','팔을 반복해서 움직일 때 통증','장바구니를 들 때 통증','통증이 가장 덜할 때','통증이 가장 심할 때','문손잡이나 열쇠 돌리기','장바구니나 가방 들기','컵을 들어 마시기','병뚜껑 열기','바지 올리기','수건 짜기','옷 입기·씻기 같은 개인 활동','집안일','직장 일·평소 하던 일','여가 활동·운동']},
+ffi:{n:'FFI',full:'발 기능 지수',max:10,dir:-1,mcid:12,mdc:7,unit:'점',lo:'통증 없음·어렵지 않음',hi:'가장 심한 통증·할 수 없음',
+ items:['통증이 가장 심할 때','아침 첫걸음','맨발로 걸을 때','맨발로 서 있을 때','신발 신고 걸을 때','신발 신고 서 있을 때','깔창·보조기 신고 걸을 때','깔창·보조기 신고 서 있을 때','하루를 마칠 때','집 안에서 걷기','울퉁불퉁한 길 걷기','400m 이상 걷기','계단 오르기','계단 내려가기','까치발로 서기','의자에서 일어나기','연석 오르기','빠르게 걷기']},
+visaa:{n:'VISA-A',full:'아킬레스 기능 지수',max:10,dir:1,mcid:6.5,mdc:6,unit:'점',lo:'매우 심함·할 수 없음',hi:'문제 없음',
+ items:['아침에 뻣뻣하지 않은 정도','종아리를 늘릴 때 아프지 않은 정도','평지를 30분 걸은 뒤 아프지 않은 정도','계단 내려갈 때 아프지 않은 정도','한발 뒤꿈치 들기 10번 할 때 아프지 않은 정도','한발로 10번 뛸 때 아프지 않은 정도','현재 운동이나 활동에 참여하는 정도','운동할 때 통증 없이 할 수 있는 시간']},
+visap:{n:'VISA-P',full:'슬개건 기능 지수',max:10,dir:1,mcid:13,mdc:10,unit:'점',lo:'매우 심함·할 수 없음',hi:'문제 없음',
+ items:['30분 앉아 있을 때 아프지 않은 정도','계단 내려갈 때 아프지 않은 정도','무릎을 끝까지 펼 때 아프지 않은 정도','런지 할 때 아프지 않은 정도','쪼그려 앉을 때 아프지 않은 정도','한발로 10번 뛸 때 아프지 않은 정도','현재 운동이나 활동에 참여하는 정도','운동할 때 통증 없이 할 수 있는 시간']},
+visag:{n:'VISA-G',full:'둔부 건병증 기능 지수',max:10,dir:1,mcid:10,mdc:10,unit:'점',lo:'매우 심함·할 수 없음',hi:'문제 없음',
+ items:['아픈 쪽으로 누워 잘 때 아프지 않은 정도','계단 오를 때 아프지 않은 정도','30분 걸을 때 아프지 않은 정도','앉았다 일어날 때 아프지 않은 정도','한발로 서 있을 때 아프지 않은 정도','다리 꼬고 앉을 때 아프지 않은 정도','현재 운동이나 활동에 참여하는 정도','운동할 때 통증 없이 할 수 있는 시간']},
+lefs:{n:'LEFS',full:'하지 기능 척도',max:4,dir:1,mcid:9,mdc:9,unit:'점',lo:'매우 어렵거나 할 수 없음',hi:'전혀 어렵지 않음',
+ items:['평소 하던 일·집안일','평소 취미·운동','욕조 드나들기','방과 방 사이 걷기','신발이나 양말 신기','쪼그려 앉기','바닥의 장바구니 들기','가벼운 집안일','힘든 집안일','차에 타고 내리기','두 블록 걷기','1.5km 걷기','계단 10칸 오르내리기','1시간 서 있기','1시간 앉아 있기','평지 달리기','울퉁불퉁한 길 달리기','빠르게 방향 바꾸기','깡충 뛰기','침대에서 돌아눕기']},
+psfs:{n:'PSFS',full:'환자 특정 기능 척도',max:10,dir:1,mcid:2,mdc:2,unit:'점',lo:'전혀 할 수 없음',hi:'다치기 전처럼 할 수 있음',items:null}};
+const NPRS={mcid:2,mdc:2};
+function scoreOf(tool,a){const T=TOOLS[tool],v=a.map(x=>+x||0),s=v.reduce((p,c)=>p+c,0);
+ if(tool==='prtee')return +(v.slice(0,5).reduce((p,c)=>p+c,0)+v.slice(5).reduce((p,c)=>p+c,0)/2).toFixed(1);
+ if(tool==='psfs')return +(s/v.length).toFixed(1);
+ if(tool==='lefs')return s;
+ return +(s/(v.length*T.max)*100).toFixed(1)}
+const tmax=tool=>tool==='psfs'?10:tool==='lefs'?80:100;
+
+/* 몸 그림 부위 (dx: 환자 오른쪽 기준 바깥쪽 거리) */
+const REG={shoulder:{v:'F',dx:24,y:68},elbowLat:{v:'F',dx:38,y:128},elbowMed:{v:'F',dx:28,y:132},hipLat:{v:'F',dx:26,y:176},patellar:{v:'F',dx:10,y:266},shin:{v:'F',dx:7,y:298},heel:{v:'B',dx:10,y:332},achilles:{v:'B',dx:10,y:310},hamstring:{v:'B',dx:10,y:190},mps:{v:'B',dx:17,y:62},nu:{v:'F',dx:10,y:290}};
+
+/* ---------- 운동 ---------- */
+const STAND={};
+const SIT={th:90,sh:0};
+const EX={
+shpend:{n:'진자 운동',d:'건강한 팔로 탁자를 짚고 허리를 숙인 뒤, 아픈 팔은 힘을 빼고 늘어뜨려 앞뒤로 작게 흔들어요.',sets:2,reps:20,per:2200,base:{tor:105,th:8,sh:8,th2:-10,sh2:-10,ua2:50,fa2:30},a:{ua:-14,fa:-14},b:{ua:14,fa:14},props:['tablefar']},
+shwall:{n:'벽 짚고 팔 올리기',d:'벽을 마주 보고 서서 손끝으로 벽을 타고 천천히 올렸다가 내려요. 아프지 않은 데까지만 올려요.',sets:2,reps:10,per:4500,base:{},a:{ua:60,fa:70},b:{ua:160,fa:168},props:['wallR']},
+shrow:{n:'밴드 당기기',d:'앞에 묶은 밴드를 잡고 팔꿈치를 뒤로 당기며 날개뼈를 모아요. 2초 멈췄다 천천히 돌아가요.',sets:3,reps:12,per:3500,base:{},a:{ua:85,fa:90},b:{ua:-18,fa:75},props:['band']},
+elecc:{n:'손목 펴는 편심 운동',d:'탁자에 아래팔을 올리고 손등이 위로 오게 아령을 들어요. 올릴 땐 반대 손으로 돕고, 3초 동안 천천히 내려요.',sets:3,reps:15,per:5000,base:{...SIT,ua:18,fa:90,ua2:0,fa2:20},a:{hd:125},b:{hd:50},props:['chair','table','db']},
+elstr:{n:'손목 펴는 근육 스트레칭',d:'팔꿈치를 펴고 손바닥이 아래를 보게 한 뒤, 반대 손으로 손등을 눌러 손목을 아래로 굽혀요.',sets:1,reps:3,hold:30,per:3000,base:{ua:90,fa:90,ua2:70,fa2:100},a:{hd:90},b:{hd:18},props:[]},
+grip:{n:'공 쥐기',d:'부드러운 공을 꽉 쥐고 3초 버틴 뒤 천천히 펴요.',sets:3,reps:10,per:3500,base:{...SIT,ua:18,fa:90,hd:90,ua2:0,fa2:20},a:{sq:0},b:{sq:1},props:['chair','table','ball']},
+emecc:{n:'손목 굽히는 편심 운동',d:'탁자에 아래팔을 올리고 손바닥이 위로 오게 아령을 들어요. 올릴 땐 반대 손으로 돕고, 3초 동안 천천히 내려요.',sets:3,reps:15,per:5000,base:{...SIT,ua:18,fa:90,ua2:0,fa2:20},a:{hd:125},b:{hd:50},props:['chair','table','db']},
+emstr:{n:'손목 굽히는 근육 스트레칭',d:'팔꿈치를 펴고 손바닥이 앞을 보게 한 뒤, 반대 손으로 손가락을 몸 쪽으로 당겨요.',sets:1,reps:3,hold:30,per:3000,base:{ua:90,fa:90,ua2:70,fa2:100},a:{hd:90},b:{hd:165},props:[]},
+pfraise:{n:'계단에서 뒤꿈치 들기',d:'계단 끝에 앞꿈치로 서서 발가락 밑에 수건을 말아 두고, 3초 올리고 2초 버티고 3초 내려요.',sets:3,reps:12,per:7000,base:{contact:'toe',gy:-14},a:{ft:90},b:{ft:55},props:['step','towelToe']},
+calfwall:{n:'벽 짚고 종아리 스트레칭',d:'벽을 짚고 아픈 다리를 뒤로 뻗어 뒤꿈치를 바닥에 붙인 채, 몸을 앞으로 기울여 종아리를 늘려요.',sets:1,reps:3,hold:30,per:3000,base:{ua:75,fa:82,th:-24,sh:-24,th2:28,sh2:-6},a:{tor:175},b:{tor:158},props:['wallR']},
+pftowel:{n:'수건으로 발바닥 늘리기',d:'다리를 펴고 앉아 발 앞쪽에 수건을 걸고 몸 쪽으로 당겨 발바닥과 종아리를 늘려요.',sets:1,reps:3,hold:30,per:3000,base:{th:90,sh:90,ua:65,fa:78},a:{tor:175,ft:172},b:{tor:160,ft:205},props:['mat','towel']},
+acecc:{n:'계단에서 뒤꿈치 내리기',d:'계단 끝에 앞꿈치로 서서 두 발로 올라간 뒤, 아픈 다리 한쪽으로 3초 동안 천천히 뒤꿈치를 내려요.',sets:3,reps:15,per:5500,base:{contact:'toe',gy:-14},a:{ft:55},b:{ft:112},props:['step']},
+aciso:{n:'뒤꿈치 들고 버티기',d:'벽을 살짝 짚고 뒤꿈치를 들어 그대로 버텨요. 통증이 10점 중 3점을 넘지 않게 해요.',sets:1,reps:5,hold:30,per:3000,base:{},a:{ft:90},b:{ft:60},props:[]},
+wallsit:{n:'벽에 기대 앉아 버티기',d:'벽에 등을 대고 무릎을 60~90°까지 굽혀 버텨요. 무릎뼈 아래 통증이 3점을 넘지 않게 해요.',sets:1,reps:5,hold:45,per:3000,base:{},a:{th:0},b:{th:80},props:['wallL']},
+squat:{n:'천천히 스쿼트',d:'발을 어깨너비로 벌리고 3초 동안 천천히 앉았다가 일어나요.',sets:3,reps:10,per:5000,base:{ua:80,fa:85},a:{tor:180,th:0,sh:0},b:{tor:152,th:72,sh:-18},props:[]},
+knext:{n:'앉아서 무릎 펴기',d:'의자에 앉아 무릎을 끝까지 펴고 3초 버틴 뒤 천천히 내려요.',sets:3,reps:12,per:4500,base:{...SIT},a:{sh:0},b:{sh:86},props:['chair']},
+bridge:{n:'브릿지',d:'누워서 무릎을 세우고 엉덩이를 들어 몸이 일자가 되게 한 뒤, 3초 버티고 천천히 내려요.',sets:3,reps:10,per:5000,base:{rot:-90,ft:0,ua:12,fa:12},a:{tor:180,th:50,sh:-50},b:{tor:200,th:14,sh:-76},props:['mat']},
+sideabd:{n:'옆으로 누워 다리 들기',d:'아픈 쪽이 위로 오게 옆으로 누워 무릎을 편 채 다리를 30° 정도 들었다 천천히 내려요.',sets:3,reps:10,per:4000,base:{rot:-90,ft:0,ua:12,fa:12,th2:0,sh2:0},a:{th:0,sh:0},b:{th:30,sh:30},props:['mat']},
+heelraise:{n:'뒤꿈치 들기',d:'벽을 살짝 짚고 두 발 뒤꿈치를 천천히 들었다 내려요.',sets:3,reps:15,per:3500,base:{},a:{ft:90},b:{ft:58},props:[]},
+toeraise:{n:'발끝 들기',d:'뒤꿈치로 서서 발끝을 천천히 들었다 내려요. 정강이 앞 근육을 쓰는 운동이에요.',sets:3,reps:15,per:3000,base:{},a:{ft:90},b:{ft:125},props:[]},
+prone:{n:'엎드려 무릎 굽히기',d:'엎드려 누워 무릎을 천천히 굽혔다 펴요. 허벅지 뒤쪽에 힘이 들어가는 것을 느껴요.',sets:3,reps:12,per:4000,base:{rot:90,ua:-170,fa:-170},a:{sh:0,ft:0},b:{sh:-90,ft:-90},props:['mat']},
+ankpump:{n:'누워서 발목 움직이기',d:'누워서 다리를 편 채 발끝을 몸 쪽으로 당겼다 멀리 밀어요. 체중 지지는 의사 지시에 따라요.',sets:3,reps:20,per:2200,base:{rot:-90,ua:12,fa:12},a:{ft:122},b:{ft:35},props:['mat']},
+chin:{n:'턱 당기기',d:'바르게 앉아 턱을 뒤로 당겨 뒷목을 길게 만든 뒤 5초 버텨요.',sets:2,reps:10,per:4500,base:{...SIT},a:{nk:160},b:{nk:186},props:['chair']}};
+
+/* ---------- 저장 ---------- */
+const KEY='eswt-v1';
+let S;
+function seed(){const p={id:'P-0001',demo:true,sex:'여',age:52,job:'사무직',created:dayAdd(-21),
+ hx:{p:'오래 서 있거나 걸으면 악화, 쉬면 조금 나아짐',q:'찌르는 듯한 통증',r:'오른쪽 뒤꿈치 안쪽, 퍼지지 않음',s:'가장 심할 때 7점',t:'아침 첫발에 가장 심하고 오후에 다시 심해짐',onset:'약 4개월 전, 걷기 운동 늘린 뒤',prev:'소염제 2주, 깔창 사용'},
+ red:{},contra:{},screened:dayAdd(-21),dx:'pf',side:'R',sx:{0:true,1:true,2:true,3:true,4:false},psfs:[],
+ sessions:[
+ {date:dayAdd(-21),type:'방사형',en:2.5,unit:'bar',hz:10,shots:2000,pre:7,post:5,se:['피부 붉어짐'],hep:0,therapist:'',sign:'',
+  soap:{s:'아침 첫발 통증 7점, 오래 서 있으면 악화',o:{0:'오른쪽 뒤꿈치 안쪽',3:'족저근막 내측 기시부'},a:'족저근막염 소견, 기능 저하(FFI 61점)',p:'주 1회 충격파 4회, 가정운동 시작'}},
+ {date:dayAdd(-14),type:'방사형',en:2.5,unit:'bar',hz:10,shots:2000,pre:6,post:4,se:['없음'],hep:4,therapist:'',sign:'',soap:{s:'아침 통증 조금 줄었음',o:{0:'뒤꿈치 안쪽',3:'내측 기시부'},a:'',p:''}},
+ {date:dayAdd(-7),type:'방사형',en:3.0,unit:'bar',hz:10,shots:2000,pre:5,post:3,se:['없음'],hep:5,therapist:'',sign:'',soap:{s:'',o:{0:'뒤꿈치 안쪽'},a:'',p:''}},
+ {date:dayAdd(-1),type:'방사형',en:3.0,unit:'bar',hz:10,shots:2000,pre:3,post:2,se:['없음'],hep:6,therapist:'',sign:'',soap:{s:'출근길 걷기 편해짐',o:{0:'뒤꿈치 안쪽(약함)'},a:'',p:''}}],
+ surveys:[{date:dayAdd(-21),tool:'ffi',a:[8,8,7,6,6,5,5,5,7,5,6,7,5,6,7,5,6,6]},{date:dayAdd(-1),tool:'ffi',a:[4,4,3,3,3,2,2,2,3,2,3,3,2,3,4,2,3,3]}],
+ hep:[{id:'pfraise',sets:3,reps:12},{id:'calfwall',sets:1,reps:3},{id:'pftowel',sets:1,reps:3}]};
+ return {patients:{[p.id]:p},cur:p.id,ref:{},therapist:''}}
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return null}
+let USER=null,SB=null,syncErr='',flushT=null,setDirty=false;const dirty=new Set();
+const SB_URL='https://chtxotqkvjjrpekqbnop.supabase.co',SB_KEY='sb_publishable_CpPXd1_hPddQxXvs9N254g_2EVzYD_4';
+try{SB=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+function save(){try{if(USER)localStorage.setItem(KEY+'-'+USER.id,JSON.stringify(S))}catch(e){}if(S.cur)dirty.add(S.cur);setDirty=true;syncBadge('저장 중…');clearTimeout(flushT);flushT=setTimeout(flush,900)}
+async function flush(){if(!SB||!USER)return;const ids=[...dirty];dirty.clear();
+ for(const id of ids){const p=S.patients[id];if(p)await pushPatient(p)}
+ if(setDirty){setDirty=false;const r=await SB.from('settings').upsert({owner:USER.id,data:{ref:S.ref,therapist:S.therapist,cur:S.cur},updated_at:new Date().toISOString()});if(r.error){syncErr=r.error.message;setDirty=true}}
+ if(syncErr){syncBadge('저장 실패 · 다시 시도 중');syncErr='';clearTimeout(flushT);flushT=setTimeout(flush,5000)}else syncBadge('저장됨')}
+async function pushPatient(p){const {_rid,...data}=p;const row={code:p.id,data,updated_at:new Date().toISOString()};let r;
+ if(_rid)r=await SB.from('patients').update(row).eq('id',_rid);else{r=await SB.from('patients').insert(row).select('id').single();if(r.data)p._rid=r.data.id}
+ if(r.error){syncErr=r.error.message;dirty.add(p.id)}}
+function syncBadge(t){const el=document.getElementById('sync');if(el)el.textContent=t}
+async function loadRemote(){const [a,b]=await Promise.all([SB.from('patients').select('id,code,data'),SB.from('settings').select('data').maybeSingle()]);
+ if(a.error)throw a.error;S={patients:{},cur:null,ref:{},therapist:''};
+ for(const r of a.data)S.patients[r.code]={...r.data,id:r.code,_rid:r.id};
+ if(b.data?.data){S.ref=b.data.data.ref||{};S.therapist=b.data.data.therapist||'';S.cur=b.data.data.cur}
+ if(!a.data.length){const d=seed();S.patients=d.patients;S.cur=d.cur;dirty.add(d.cur);setDirty=true;flush()}
+ if(!S.patients[S.cur])S.cur=Object.keys(S.patients)[0]||null}
+S={patients:{},cur:null,ref:{},therapist:''};
+const P=()=>S.patients[S.cur];
+const ref=t=>({...(t==='nprs'?NPRS:{mcid:TOOLS[t].mcid,mdc:TOOLS[t].mdc}),...(S.ref[t]||{})});
+function blank(id){return {id,sex:'',age:'',job:'',created:today(),hx:{},red:{},contra:{},screened:'',dx:'',side:'R',sx:{},psfs:[],sessions:[],surveys:[],hep:[]}}
+
+/* ---------- 음성 ---------- */
+let D=null,T=null,listening=false,dTarget=null,dKey='';
+const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null,fin=()=>{},par=()=>{},st=()=>{};
+ return{onFinal(f){fin=f},onPartial(f){par=f},onState(f){st=f},
+ start(){rec=new SR();rec.lang='ko-KR';rec.interimResults=true;rec.continuous=false;
+  rec.onresult=e=>{let t='',f=false;for(let i=e.resultIndex;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)f=true}f?fin({text:t}):par({text:t})};
+  rec.onend=()=>st({state:'idle'});rec.onerror=e=>{st({state:'idle'});if(e.error==='not-allowed')toast('브라우저에서 마이크 권한을 허용해 주세요.')};
+  try{rec.start();st({state:'listening'})}catch(e){}return Promise.resolve()},
+ stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
+use('dictation').then(d=>{d=d||webDict();D=d;if(!d)return;
+ d.onFinal(({text})=>{dTarget?.final(text)});
+ d.onPartial(({text})=>{const h=document.getElementById('heard-'+dKey);if(h)h.textContent='듣는 중: '+text});
+ d.onState(({state})=>{listening=state==='listening';if(!listening){dKey_off()}micUI()});
+});
+use('tts').then(t=>{T=t});
+function dKey_off(){document.querySelectorAll('.mic.on').forEach(b=>b.classList.remove('on'))}
+function micUI(){document.querySelectorAll('.mic').forEach(b=>b.classList.toggle('on',listening&&b.dataset.k===dKey))}
+function micBtn(k,label='말로 입력'){return `<button type="button" class="mic" data-act="mic" data-k="${k}">${ICON.mic}<span>${label}</span></button>`}
+function listen(k,final,btn){
+ if(!D){toast('이 화면에서는 음성 입력을 쓸 수 없어요. 직접 입력해 주세요.');return}
+ if(listening&&dKey===k){D.stop().catch(()=>{});return}
+ dKey=k;dTarget={final:t=>{final(t);const h=document.getElementById('heard-'+k);if(h)h.textContent='들은 말: '+t}};
+ stopSpeak();
+ D.start().catch(e=>{if(e?.code==='not_granted'){D=null;toast('마이크 사용이 허용되지 않아 직접 입력으로 바꿨어요.')}});
+ if(btn)btn.classList.add('on')}
+async function say(text){
+ if(listening&&D){try{await D.stop()}catch(e){}}
+ if(T){try{await T.speak(text,{language:'ko'})}catch(e){}return}
+ if('speechSynthesis' in window){return new Promise(r=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.onend=r;u.onerror=r;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){r()}})}}
+function stopSpeak(){try{T?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function toast(m){const t=document.createElement('div');t.className='note';t.style.cssText='position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.2)';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)}
+
+/* 한국어 숫자 */
+const SD={영:0,공:0,일:1,이:2,삼:3,사:4,오:5,육:6,륙:6,칠:7,팔:8,구:9};
+function sino(s){let tot=0,cur=0;for(const ch of s){if(ch in SD)cur=SD[ch];else if(ch==='십'){tot+=(cur||1)*10;cur=0}else if(ch==='백'){tot+=(cur||1)*100;cur=0}else if(ch==='천'){tot+=(cur||1)*1000;cur=0}}return tot+cur}
+const NATIVE=[['열','10'],['아홉','9'],['여덟','8'],['일곱','7'],['여섯','6'],['다섯','5'],['넷','4'],['셋','3'],['둘','2'],['하나','1'],['네','4'],['세','3'],['두','2'],['한','1']];
+function norm(t){t=' '+String(t)+' ';
+ t=t.replace(/(\d+(?:\.\d+)?)\s*천\s*(\d)?\s*(백)?/g,(m,a,b,c)=>String(Math.round(+a*1000+(b?(+b)*(c?100:1):0))));
+ t=t.replace(/([영공일이삼사오육칠팔구])점([영공일이삼사오육칠팔구]+)/g,(m,a,b)=>SD[a]+'.'+[...b].map(c=>SD[c]).join(''));
+ t=t.replace(/([영공일이삼사오육칠팔구십백천]{1,6})(?=\s*(타|발|샷|헤르츠|헤르쯔|바|점|세|살|회|번|일|bar|Hz))/g,m=>/^[십백천일이삼사오육칠팔구영공]+$/.test(m)&&!/^이$/.test(m)?String(sino(m)):m);
+ t=t.replace(/(\d+)\s*(\d{3})(?=\s*(타|발|샷))/g,'$1$2');
+ return t.replace(/,/g,'')}
+function answerNum(text,max){const t=norm(text);let m=t.match(/(\d+(?:\.\d+)?)/);if(m){const v=+m[1];return v<=max?Math.round(v):null}
+ const w=t.replace(/\s/g,'');for(const [k,v] of NATIVE){if(w.startsWith(k)||w.includes(k+'점'))return +v<=max?+v:null}
+ const s=w.match(/^([영공일이삼사오육칠팔구십]+)/);if(s){const v=sino(s[1]);return v<=max?v:null}
+ if(/전혀|없어|없음|하나도/.test(w)&&max)return null;return null}
+function yn(text){const w=text.replace(/\s/g,'');if(/아니|없|안해|노|아뇨/.test(w))return false;if(/예|네|응|있|맞|그렇|yes/i.test(w))return true;return null}
+
+/* ---------- 몸 그림 ---------- */
+function bodySVG(view,marks,pts=[]){const body=`<g fill="var(--fig2)" stroke="var(--fig2)" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="80" cy="28" r="15" stroke="none"/><path d="M80 42v14" stroke-width="10"/>
+<path d="M56 60Q80 52 104 60L108 112Q104 142 103 174H57Q56 142 52 112Z" stroke-width="2"/>
+<path d="M56 64L46 128L40 190" fill="none" stroke-width="13"/><path d="M104 64L114 128L120 190" fill="none" stroke-width="13"/>
+<path d="M70 172L68 258L68 324" fill="none" stroke-width="18"/><path d="M90 172L92 258L92 324" fill="none" stroke-width="18"/>
+<ellipse cx="66" cy="332" rx="10" ry="6" stroke="none"/><ellipse cx="94" cy="332" rx="10" ry="6" stroke="none"/></g>`;
+ const ms=marks.filter(m=>m.v===view).map(m=>{const x=view==='F'?80-m.dx:80+m.dx;const c=painCol(m.val);const r=8+(m.val??0)*0.9;
+  return `<circle cx="${x}" cy="${m.y}" r="${r+6}" fill="${c}" opacity=".25"/><circle cx="${x}" cy="${m.y}" r="${r}" fill="${c}" opacity=".9"/>`}).join('');
+ const pp=pts.map(m=>`<circle cx="${m.x}" cy="${m.y}" r="${7+m.val*0.5}" fill="${painCol(m.val)}" stroke="#fff" stroke-width="1.5"/><text x="${m.x}" y="${m.y+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#10201b">${m.n}</text>`).join('');
+ return `<svg viewBox="0 0 160 345" role="img" aria-label="${view==='F'?'앞':'뒤'}모습">${body}${ms}${pp}</svg>`}
+function painCol(v){if(v==null)return 'transparent';return `hsl(${Math.round(100-v*10)} 80% ${Math.round(58-v*1.4)}%)`}
+function marksFor(p,val){const r=REG[DX[p.dx]?.reg];if(!r)return[];const sides=p.side==='B'?[1,-1]:p.side==='L'?[-1]:[1];
+ const out=sides.map(s=>({v:r.v,dx:r.dx*s,y:r.y,val}));if(r===REG.shoulder)sides.forEach(s=>out.push({v:'B',dx:r.dx*s,y:r.y,val}));return out}
+
+/* ---------- 그래프 ---------- */
+const RO=new ResizeObserver(es=>es.forEach(e=>drawChart(e.target)));
+function chart(id,cfg){const el=document.getElementById(id);if(!el)return;el._cfg=cfg;RO.observe(el);drawChart(el)}
+function drawChart(el){const c=el._cfg;if(!c)return;const W=el.clientWidth||600,H=230,L=36,R=14,Tp=14,B=30;
+ const n=c.x.length,xs=i=>n<2?L+(W-L-R)/2:L+i*(W-L-R)/(n-1),ys=v=>Tp+(1-(v-c.min)/(c.max-c.min))*(H-Tp-B);
+ let g='';const step=(c.max-c.min)/5;for(let k=0;k<=5;k++){const v=c.min+k*step,y=ys(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mut)">${+v.toFixed(0)}</text>`}
+ c.x.forEach((l,i)=>{if(n>8&&i%2)return;g+=`<text x="${xs(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--mut)">${esc(l)}</text>`});
+ (c.refs||[]).forEach(r=>{if(r.y<c.min||r.y>c.max)return;const y=ys(r.y);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${r.col}" stroke-dasharray="${r.dash||'6 4'}" stroke-width="1.5"/><text x="${W-R}" y="${r.below?y+13:y-4}" text-anchor="end" font-size="11" fill="${r.col}">${esc(r.l)}</text>`});
+ c.series.forEach(s=>{const pts=s.v.map((v,i)=>v==null?null:[xs(i),ys(v)]).filter(Boolean);if(!pts.length)return;
+  g+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${s.col}" stroke-width="2.5" ${s.dash?`stroke-dasharray="${s.dash}"`:''}/>`;
+  g+=pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${s.col}"/>`).join('')});
+ el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`}
+function judge(base,last,dir,r){if(base==null||last==null)return{t:'자료 부족',c:''};const ch=(last-base)*dir;
+ if(ch>=r.mdc&&ch>=r.mcid)return{t:'의미 있게 좋아졌어요',c:'b-good',ch};if(ch>=r.mdc)return{t:'실제로 변했어요(체감 기준 전)',c:'b-good',ch};
+ if(ch<=-r.mdc)return{t:'나빠졌어요',c:'b-bad',ch};return{t:'아직 측정 오차 범위',c:'',ch}}
+
+/* ---------- 운동 그림 ---------- */
+const Lg={tor:58,neck:20,sh:52,ua:30,fa:27,hd:9,th:40,shn:38,ft:15};
+const V=(a,l)=>{const r=a*Math.PI/180;return[Math.sin(r)*l,Math.cos(r)*l]},A=(p,v)=>[p[0]+v[0],p[1]+v[1]];
+function pose(ex,t){const k=new Set([...Object.keys(ex.base||{}),...Object.keys(ex.a||{}),...Object.keys(ex.b||{})]);
+ const p={rot:0,tor:180,ua:4,fa:4,th:0,sh:0,ft:90,sq:0,contact:'max',gy:0,...ex.base};
+ for(const key in ex.a){const a=ex.a[key],b=ex.b[key]??a;p[key]=typeof a==='number'?a+(b-a)*t:a}
+ for(const key in ex.b)if(!(key in ex.a))p[key]=ex.b[key];
+ ['ua','fa','th','sh','ft'].forEach(x=>{if(!k.has(x+'2'))p[x+'2']=p[x]});if(p.hd==null)p.hd=p.fa;if(p.hd2==null)p.hd2=p.fa2;if(p.nk==null)p.nk=p.tor;return p}
+function figure(ex,t){const p=pose(ex,t),O=[0,0];
+ const shp=A(O,V(p.tor,Lg.sh)),nk=A(O,V(p.tor,Lg.tor)),hc=A(nk,V(p.nk,Lg.neck));
+ const el=A(shp,V(p.ua,Lg.ua)),wr=A(el,V(p.fa,Lg.fa)),hn=A(wr,V(p.hd,Lg.hd));
+ const el2=A(shp,V(p.ua2,Lg.ua)),wr2=A(el2,V(p.fa2,Lg.fa)),hn2=A(wr2,V(p.hd2,Lg.hd));
+ const kn=A(O,V(p.th,Lg.th)),an=A(kn,V(p.sh,Lg.shn)),toe=A(an,V(p.ft,Lg.ft)),he=A(an,V(p.ft+180,4));
+ const kn2=A(O,V(p.th2,Lg.th)),an2=A(kn2,V(p.sh2,Lg.shn)),toe2=A(an2,V(p.ft2,Lg.ft)),he2=A(an2,V(p.ft2+180,4));
+ const pts={O,shp,nk,hc,el,wr,hn,el2,wr2,hn2,kn,an,toe,he,kn2,an2,toe2,he2};
+ const r=p.rot*Math.PI/180,co=Math.cos(r),si=Math.sin(r);for(const k in pts){const[x,y]=pts[k];pts[k]=[x*co-y*si,x*si+y*co]}
+ let cy;if(p.contact==='toe')cy=Math.max(pts.toe[1],pts.toe2[1])+3;else{cy=Math.max(...Object.entries(pts).map(([k,v])=>v[1]+(k==='hc'?11:k==='O'||k==='shp'?5:3)))}
+ const xsAll=Object.values(pts).map(v=>v[0]),mx=-(Math.min(...xsAll)+Math.max(...xsAll))/2,my=p.gy-cy;
+ for(const k in pts)pts[k]=[pts[k][0]+mx,pts[k][1]+my];
+ const ln=(a,b,w,c)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+ const pl=(arr,w,c)=>arr.slice(1).map((q,i)=>ln(arr[i],q,w,c)).join('');
+ let pr='',P_=pts;const props=ex.props||[];
+ if(props.includes('mat'))pr+=`<rect x="-96" y="-3" width="192" height="4" rx="2" fill="var(--lime)"/>`;
+ if(props.includes('step')){const x=P_.toe[0]-4;pr+=`<rect x="${x}" y="-14" width="70" height="14" rx="2" fill="var(--fig2)"/>`}
+ if(props.includes('wallR')){const x=Math.max(P_.hn[0],P_.hn2[0])+3;pr+=`<rect x="${x}" y="-160" width="8" height="160" fill="var(--fig2)"/>`}
+ if(props.includes('wallL')){const x=Math.min(P_.O[0],P_.shp[0],P_.hc[0])-14;pr+=`<rect x="${x-8}" y="-160" width="8" height="160" fill="var(--fig2)"/>`}
+ if(props.includes('chair')){const y=P_.O[1]+6;pr+=`<rect x="${P_.O[0]-20}" y="${y}" width="36" height="5" rx="2" fill="var(--fig2)"/><rect x="${P_.O[0]-20}" y="${y}" width="5" height="${-y}" fill="var(--fig2)"/><rect x="${P_.O[0]+11}" y="${y}" width="5" height="${-y}" fill="var(--fig2)"/><rect x="${P_.O[0]-24}" y="${y-40}" width="5" height="45" fill="var(--fig2)"/>`}
+ if(props.includes('table')){const y=Math.max(P_.el[1],P_.wr[1])+5;pr+=`<rect x="${P_.el[0]-14}" y="${y}" width="${P_.wr[0]-P_.el[0]+34}" height="5" rx="2" fill="var(--fig2)"/><rect x="${P_.wr[0]+14}" y="${y}" width="5" height="${-y}" fill="var(--fig2)"/>`}
+ if(props.includes('tablefar')){const y=P_.hn2[1]+4;pr+=`<rect x="${P_.hn2[0]-16}" y="${y}" width="40" height="5" rx="2" fill="var(--fig2)"/><rect x="${P_.hn2[0]+14}" y="${y}" width="5" height="${-y}" fill="var(--fig2)"/>`}
+ if(props.includes('band'))pr+=`<rect x="92" y="${P_.shp[1]-6}" width="6" height="12" fill="var(--fig2)"/>`;
+ const fig=[pl([P_.shp,P_.el2,P_.wr2,P_.hn2],6,'var(--fig2)'),pl([P_.O,P_.kn2,P_.an2,P_.toe2],7,'var(--fig2)'),ln(P_.an2,P_.he2,6,'var(--fig2)'),
+  ln(P_.O,P_.nk,10,'var(--fig)'),`<circle cx="${P_.hc[0].toFixed(1)}" cy="${P_.hc[1].toFixed(1)}" r="11" fill="var(--fig)"/>`,
+  pl([P_.O,P_.kn,P_.an,P_.toe],7,'var(--fig)'),ln(P_.an,P_.he,6,'var(--fig)'),pl([P_.shp,P_.el,P_.wr,P_.hn],6,'var(--fig)')].join('');
+ let po='';
+ if(props.includes('db'))po+=`<circle cx="${P_.hn[0]}" cy="${P_.hn[1]}" r="5" fill="var(--coral)"/>`;
+ if(props.includes('ball'))po+=`<circle cx="${P_.hn[0]}" cy="${P_.hn[1]}" r="${7-2.5*p.sq}" fill="var(--coral)"/>`;
+ if(props.includes('band'))po+=ln(P_.hn,[92,P_.shp[1]],2.5,'var(--coral)');
+ if(props.includes('towel'))po+=ln(P_.hn,P_.toe,3,'var(--coral)');
+ if(props.includes('towelToe'))po+=`<ellipse cx="${P_.toe[0]}" cy="-16" rx="6" ry="3" fill="var(--coral)"/>`;
+ return `<line x1="-105" x2="105" y1="0" y2="0" stroke="var(--line)" stroke-width="2"/>${pr}${fig}${po}`}
+const VB='-105 -192 210 202';
+const anims=new Map();const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animTick(now){for(const [svg,o] of anims){if(!svg.isConnected){anims.delete(svg);continue}
+ let t;if(o.fixed!=null)t=o.fixed;else{const ph=((now-o.t0)%o.per)/o.per;t=(1-Math.cos(ph*2*Math.PI))/2}
+ if(Math.abs(t-(o.last??-1))>0.004){o.last=t;svg.innerHTML=figure(EX[o.id],t)}}requestAnimationFrame(animTick)}
+requestAnimationFrame(animTick);
+function exSVG(id,cls=''){return `<svg class="${cls}" viewBox="${VB}" data-ex="${id}" role="img" aria-label="${esc(EX[id].n)} 동작 그림">${figure(EX[id],RM?1:0)}</svg>`}
+function bindAnims(root=document){root.querySelectorAll('svg[data-ex]').forEach(s=>{if(!anims.has(s)&&!RM)anims.set(s,{id:s.dataset.ex,per:EX[s.dataset.ex].per*1.0,t0:performance.now()})})}
+
+/* ---------- 화면 ---------- */
+const TABS=[['info','환자 정보'],['hx','문진'],['scr','안전 확인'],['dx','진단·증상'],['tx','시술·SOAP'],['sv','기능 설문'],['pg','경과 보기'],['hep','가정운동'],['faq','자주 묻는 질문']];
+let tab='info',editIdx=null,run=null,showPt=false,soapView=null;
+function nav(){$('#nav').innerHTML=TABS.map(([k,l],i)=>`<button data-act="tab" data-k="${k}" aria-current="${k===tab}"><b>${i+1}</b>${l}</button>`).join('');
+ const ids=Object.keys(S.patients);$('#ptSel').innerHTML=ids.map(i=>`<option value="${esc(i)}" ${i===S.cur?'selected':''}>${esc(i)}${S.patients[i].demo?' (예시)':''}</option>`).join('')}
+function render(){if(location.hash.startsWith('#hep-'))return renderPatientView();$('#hdr').hidden=false;if(!USER)return renderLogin();$('.pt').hidden=false;nav();const p=P();
+ if(!p){$('#main').innerHTML=`<div class="card"><h2>환자를 추가해 주세요</h2><p class="mut">위의 ‘새 환자’를 눌러 시작하세요.</p></div>`;return}
+ const f={info:vInfo,hx:vHx,scr:vScr,dx:vDx,tx:vTx,sv:vSv,pg:vPg,hep:vHep,faq:vFaq}[tab];$('#main').innerHTML=(p.demo?`<p class="note">예시 환자 자료예요. 새 환자를 추가하면 그대로 쓰시면 돼요.</p>`:'')+f(p);after()}
+function after(){bindAnims();if(tab==='pg')drawPg();if(tab==='tx')initSig();if(tab==='hep'){drawQR();pushProgram(P());loadHepLogs(P())}micUI()}
+const segBtns=(name,opts,val)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-act="set" data-f="${name}" data-v="${esc(v)}" aria-pressed="${String(val)===String(v)}">${l}</button>`).join('')}</div>`;
+const nums=(name,val,max=10)=>`<div class="nums">${Array.from({length:max+1},(_,i)=>`<button type="button" data-act="set" data-f="${name}" data-v="${i}" aria-pressed="${val===i}">${i}</button>`).join('')}</div>`;
+
+function vInfo(p){return `<h2>환자 정보</h2><p class="mut">이름은 적지 않아요. 병원 환자 번호만 씁니다.</p>
+<div class="g2"><div class="card"><div class="grid">
+<div><label class="f" for="pid">환자 번호</label><input id="pid" value="${esc(p.id)}" data-act="pid"></div>
+<div><label class="f" for="age">나이</label><input id="age" inputmode="numeric" value="${esc(p.age)}" data-bind="age"></div>
+<div><label class="f">성별</label>${segBtns('sex',[['남','남'],['여','여']],p.sex)}</div>
+<div><label class="f" for="job">직업</label><input id="job" value="${esc(p.job)}" data-bind="job"></div></div>
+<p class="row" style="margin-top:14px">${micBtn('demo','말로 입력')}<span class="mut">예: “여자 52세 사무직”</span></p><p class="heard" id="heard-demo"></p></div>
+<div class="card"><h3 style="margin-top:0">진행 상황</h3>${progressList(p)}</div></div>
+<h3>자료 관리</h3><div class="card row"><button data-act="export">백업 파일 저장</button><label class="mut" for="imp" style="margin:0">백업 불러오기</label><input id="imp" type="file" accept="application/json" style="width:auto">
+<span style="flex:1"></span><button class="dan" data-act="del">${delArm?'한 번 더 누르면 삭제':'이 환자 삭제'}</button></div>
+<p class="mut">기록은 로그인한 치료사 계정으로 서버(서울 리전)에 저장되고, 본인만 볼 수 있어요. 백업 파일도 받아 둘 수 있어요.</p>`}
+let delArm=false;
+function progressList(p){const it=[['문진',Object.values(p.hx||{}).some(Boolean)],['안전 확인',!!p.screened],['진단',!!p.dx],['시술 기록',p.sessions.length+'회'],['기능 설문',p.surveys.length+'회'],['가정운동',p.hep.length?p.hep.length+'개':'']];
+ return it.map(([l,v])=>`<div class="yn" style="grid-template-columns:1fr auto"><span>${l}</span><span class="badge ${v?'b-good':''}">${v===true?'완료':v||'아직'}</span></div>`).join('')}
+
+const HX=[['p','P 유발·완화 요인','무엇을 하면 아프고, 무엇을 하면 나아지나요?'],['q','Q 통증 양상','찌르는 듯, 쑤시는 듯, 타는 듯…'],['r','R 부위·방사','어디가 아프고 다른 곳으로 퍼지나요?'],['s','S 강도','0~10점 중 몇 점인가요?'],['t','T 시간 패턴','언제 가장 아프고, 얼마나 지속되나요?'],['onset','발병 시기·계기','언제부터, 무엇을 하다가?'],['prev','이전 치료·복용 약','주사, 물리치료, 약…']];
+function vHx(p){return `<h2>문진 (PQRST)</h2><p class="mut">칸마다 마이크를 누르고 환자 대답을 그대로 말하면 적혀요.</p>
+<div class="g2">${HX.map(([k,l,h])=>`<div class="card"><label class="f" for="hx-${k}">${l}</label><div class="fld"><textarea id="hx-${k}" data-bind="hx.${k}" placeholder="${h}">${esc(p.hx[k])}</textarea>${micBtn('hx-'+k,'')}</div><p class="heard" id="heard-hx-${k}"></p></div>`).join('')}</div>
+<h3>통증 부위 표시</h3><div class="card"><p class="mut">강도와 소견을 고른 뒤 그림에서 아픈 곳을 누르세요. 환자가 직접 손가락으로 짚어도 돼요.</p>
+<div class="g2"><div><label class="f">강도 (NPRS)</label>${nums('mapVal',mapVal)}</div><div><label class="f" for="mapF">소견</label><select id="mapF">${OBJ.map((o,i)=>`<option value="${i}" ${mapF===i?'selected':''}>${o}</option>`).join('')}</select></div></div>
+<div class="bodymap" style="margin-top:12px">${['F','B'].map(v=>`<figure><div data-map="${v}" style="cursor:crosshair">${bodySVG(v,[],(p.painMap||[]).map((m,i)=>({...m,n:i+1})).filter(m=>m.v===v))}</div><figcaption>${v==='F'?'앞':'뒤'}</figcaption></figure>`).join('')}</div>
+${(p.painMap||[]).length?`<div style="margin-top:10px">${p.painMap.map((m,i)=>`<div class="yn" style="grid-template-columns:1fr auto"><span><b>${i+1}</b> ${mapSide(m)} · ${esc(OBJ[m.f]||'')} · ${m.val}점</span><button data-act="mapdel" data-i="${i}">지우기</button></div>`).join('')}</div>`:'<p class="mut">아직 표시한 곳이 없어요.</p>'}</div>`}
+let mapVal=5,mapF=0;
+const mapSide=m=>(m.v==='F'?'앞':'뒤')+' '+((m.v==='F')===(m.x<80)?'오른쪽':'왼쪽');
+
+function vScr(p){const r=RED.filter((_,i)=>p.red[i]).length,c=CONTRA.filter((_,i)=>p.contra[i]).length;
+ const list=(arr,key)=>arr.map((t,i)=>`<div class="yn ${p[key][i]?'y':''}"><span>${t}</span>${segBtns(key+'.'+i,[[true,'있음'],[false,'없음']],p[key][i]===undefined?'':p[key][i])}</div>`).join('');
+ return `<h2>안전 확인</h2>
+${!p.screened?`<p class="note">확인 전이에요. 해당 항목만 ‘있음’으로 바꾸거나, 모두 없으면 아래 버튼을 누르세요.</p>`:r?`<div class="alert"><b>레드 플래그 ${r}개</b> — 충격파 전에 의사 의뢰를 먼저 고려하세요.</div>`:c?`<div class="alert"><b>충격파 금기 ${c}개</b> — 시술을 미루거나 부위를 바꾸세요.</div>`:`<div class="ok">${md(p.screened)} 확인: 레드 플래그와 금기 없음</div>`}
+<div class="g2" style="margin-top:14px"><div class="card"><h3 style="margin-top:0">1. 일반 레드 플래그</h3>${list(RED,'red')}</div>
+<div class="card"><h3 style="margin-top:0">2. 충격파 금기</h3>${list(CONTRA,'contra')}</div></div>
+<p class="row" style="margin-top:14px"><button class="pri" data-act="allclear">모두 해당 없음으로 확인</button>${micBtn('scr','말로 확인')}<span class="mut">예: “레드 플래그 없음, 금기 없음”</span></p><p class="heard" id="heard-scr"></p>`}
+
+function vDx(p){const d=DX[p.dx];return `<h2>진단·증상</h2>
+<div class="dx">${Object.entries(DX).map(([k,v])=>`<button data-act="dx" data-k="${k}" aria-pressed="${p.dx===k}">${v.n}</button>`).join('')}</div>
+<h3>부위</h3>${segBtns('side',[['R','오른쪽'],['L','왼쪽'],['B','양쪽']],p.side)}
+${d?`<div class="g2" style="margin-top:14px"><div class="card chk"><h3 style="margin-top:0">${d.n} 주요 증상</h3>
+${d.sx.map((t,i)=>`<div class="yn ${p.sx[i]?'y':''}"><span><b>${i+1}.</b> ${t}</span>${segBtns('sx.'+i,[[true,'예'],[false,'아니오']],p.sx[i]===undefined?'':p.sx[i])}</div>`).join('')}
+<p class="row" style="margin-top:12px">${micBtn('sx','말로 체크')}<span class="mut">예: “1번 예, 2번 예, 3번 아니오”</span></p><p class="heard" id="heard-sx"></p></div>
+<div class="card"><h3 style="margin-top:0">이 진단의 기본값</h3>
+<p>충격파: <b>${d.pre.type} ${d.pre.en} ${d.pre.unit} · ${d.pre.hz} Hz · ${d.pre.shots.toLocaleString()}타</b><br><span class="mut">${d.pre.int}</span></p>
+<p>기능 설문: <b>${TOOLS[d.tool].n}</b> <span class="mut">${TOOLS[d.tool].full}</span></p>
+<p>가정운동: ${d.ex.map(e=>EX[e].n).join(', ')}</p>
+<p class="mut">기본값은 흔히 쓰는 참고값이에요. 병원 프로토콜에 맞게 시술 화면에서 고치세요.</p></div></div>`:`<p class="note" style="margin-top:14px">진단을 고르면 주요 증상 체크리스트가 나와요.</p>`}`}
+
+function cur(p){const last=p.sessions[p.sessions.length-1],pre=DX[p.dx]?.pre;return editIdx!=null?p.sessions[editIdx]:(p._draft||(p._draft={date:today(),type:last?.type||pre?.type||'방사형',en:last?.en??pre?.en??'',unit:last?.unit||pre?.unit||'bar',hz:last?.hz??pre?.hz??'',shots:last?.shots??pre?.shots??'',pre:null,post:null,se:[],hep:null,therapist:S.therapist||'',sign:'',soap:{s:'',o:{},a:'',p:''}}))}
+function vTx(p){if(soapView!=null)return vSoapDoc(p,soapView);const s=cur(p);const n=editIdx!=null?editIdx+1:p.sessions.length+1;s.soap=s.soap||{s:'',o:{},a:'',p:''};
+ return `<h2>${n}회차 시술·SOAP 기록 ${editIdx!=null?'<span class="badge">수정 중</span>':''}</h2>
+<p class="mut">${p.sessions.length?'지난 회차 설정을 불러왔어요. 바뀐 것만 고치세요.':DX[p.dx]?'진단별 기본값을 불러왔어요.':'진단을 먼저 고르면 기본값이 채워져요.'}</p>
+<div class="card"><h3 style="margin-top:0">시술 설정</h3>
+<p class="row">${micBtn('tx','말로 입력')}<span class="mut">예: “방사형 2.5바 10헤르츠 2천 타, 시술 전 통증 7 후 4, 부작용 붉어짐”</span></p><p class="heard" id="heard-tx"></p>
+<div class="grid"><div><label class="f" for="t-date">날짜</label><input id="t-date" type="date" value="${esc(s.date)}" data-bind="s.date"></div>
+<div><label class="f">방식</label>${segBtns('s.type',[['방사형','방사형'],['집중형','집중형']],s.type)}</div>
+<div><label class="f" for="t-en">강도 (${esc(s.unit)})</label><input id="t-en" inputmode="decimal" value="${esc(s.en)}" data-bind="s.en"></div>
+<div><label class="f" for="t-hz">주파수 (Hz)</label><input id="t-hz" inputmode="numeric" value="${esc(s.hz)}" data-bind="s.hz"></div>
+<div><label class="f" for="t-sh">타수</label><input id="t-sh" inputmode="numeric" value="${esc(s.shots)}" data-bind="s.shots"></div>
+<div><label class="f">지난주 가정운동 일수</label>${nums('s.hep',s.hep,7)}</div></div>
+<div class="g2" style="margin-top:14px"><div><label class="f">시술 전 통증 (NPRS)</label>${nums('s.pre',s.pre)}</div><div><label class="f">시술 후 통증</label>${nums('s.post',s.post)}</div></div>
+<div style="margin-top:14px"><label class="f">시술 후 반응·부작용</label><div class="seg">${SE.map(e=>`<button type="button" data-act="se" data-v="${e}" aria-pressed="${s.se.includes(e)}">${e}</button>`).join('')}</div></div></div>
+
+<div class="soapgrid soap" style="margin-top:16px">
+<div class="card"><h3 style="margin-top:0"><span>S</span>주관적 정보</h3><div class="fld"><textarea id="so-s" data-bind="soap.s" placeholder="환자가 말한 증상·변화">${esc(s.soap.s)}</textarea>${micBtn('so-s','')}</div><p class="heard" id="heard-so-s"></p>
+<button class="ghost" data-act="autoS">문진에서 가져오기</button></div>
+<div class="card"><h3 style="margin-top:0"><span>O</span>객관적 정보</h3><p class="mut">있으면 ‘있음’을 누르고 부위를 적어요.</p>
+${OBJ.map((o,i)=>{const v=s.soap.o[i];return `<div class="obj"><span>${o}</span>${segBtns('obj.'+i,[[1,'있음'],[0,'없음']],v==null?'':v===false?0:1)}<input aria-label="${o} 부위" placeholder="부위·정도" value="${esc(typeof v==='string'?v:'')}" data-bind="obj.${i}" ${v==null||v===false?'hidden':''}></div>`}).join('')}
+<p class="row" style="margin-top:10px">${micBtn('obj','말로 체크')}<span class="mut">예: “통증 뒤꿈치 안쪽, 압통점 있음, 부종 없음”</span></p><p class="heard" id="heard-obj"></p>
+<p class="mut" style="margin-top:8px">충격파 설정·통증 점수는 위의 시술 설정이 O에 함께 기록돼요.</p></div>
+<div class="card"><h3 style="margin-top:0"><span>A</span>평가</h3><div class="fld"><textarea id="so-a" data-bind="soap.a">${esc(s.soap.a)}</textarea>${micBtn('so-a','')}</div><p class="heard" id="heard-so-a"></p><button class="ghost" data-act="autoA">자료로 자동 작성</button></div>
+<div class="card"><h3 style="margin-top:0"><span>P</span>계획</h3><div class="fld"><textarea id="so-p" data-bind="soap.p">${esc(s.soap.p)}</textarea>${micBtn('so-p','')}</div><p class="heard" id="heard-so-p"></p><button class="ghost" data-act="autoP">자료로 자동 작성</button></div>
+<div class="card"><h3 style="margin-top:0">담당 치료사 서명</h3><div class="grid"><div><label class="f" for="t-th">담당 치료사</label><input id="t-th" value="${esc(s.therapist)}" data-bind="s.therapist"></div></div>
+<p class="f" style="margin-top:10px">손가락이나 펜으로 서명하세요</p><canvas class="sig" id="sig"></canvas><p class="row" style="margin-top:8px"><button data-act="sigclr">서명 지우기</button>${s.signedAt?`<span class="mut">서명 ${esc(s.signedAt)}</span>`:''}</p></div></div>
+
+<p class="row" style="margin-top:16px"><button class="pri" data-act="saveS">${editIdx!=null?'수정 저장':n+'회차 저장'}</button>${editIdx!=null?'<button data-act="cancelEdit">취소</button>':''}</p>
+<h3>지난 회차</h3>${p.sessions.length?`<div class="tw"><table class="stack"><thead><tr><th>회차</th><th>날짜</th><th>설정</th><th>통증 전→후</th><th>반응</th><th>담당</th><th></th></tr></thead><tbody>
+${p.sessions.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.date)}</td><td>${esc(x.type)} ${esc(x.en)}${esc(x.unit)} · ${esc(x.hz)}Hz · ${esc(x.shots)}타</td><td>${x.pre??'-'} → ${x.post??'-'}</td><td>${esc((x.se||[]).join(', '))}</td><td>${esc(x.therapist||'-')}${x.sign?' ✓':''}</td><td><div class="row"><button data-act="soapv" data-i="${i}">SOAP 보기</button><button data-act="edit" data-i="${i}">수정</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">아직 기록이 없어요.</p>'}`}
+
+function vSoapDoc(p,i){const s=p.sessions[i],so=s.soap||{o:{}};const d=DX[p.dx];
+ const ob=OBJ.map((o,k)=>so.o?.[k]!=null&&so.o[k]!==false?`${o}${typeof so.o[k]==='string'&&so.o[k]?': '+esc(so.o[k]):''}`:'').filter(Boolean);
+ return `<p><button data-act="soapclose">← 시술 기록으로</button></p><div class="card" style="max-width:780px">
+<h2>SOAP 기록 · ${i+1}회차</h2><p class="mut">환자 번호 ${esc(p.id)} · ${esc(p.sex)} ${esc(p.age)}세 · ${esc(s.date)} · ${d?esc(d.n):''} (${p.side==='R'?'오른쪽':p.side==='L'?'왼쪽':'양쪽'})</p>
+<h3>S 주관적 정보</h3><p>${esc(so.s)||'<span class="mut">기록 없음</span>'}</p>
+<h3>O 객관적 정보</h3><p>${ob.length?ob.join('<br>'):'<span class="mut">해당 소견 없음</span>'}</p>${(p.painMap||[]).length?`<p>통증 부위 표시: ${p.painMap.map((m,k)=>`${k+1}) ${mapSide(m)} ${esc(OBJ[m.f]||'')} ${m.val}점`).join(', ')}</p>`:''}<p>충격파 ${esc(s.type)} ${esc(s.en)}${esc(s.unit)} · ${esc(s.hz)}Hz · ${esc(s.shots)}타 / NPRS 전 ${s.pre??'-'} → 후 ${s.post??'-'} / 반응: ${esc((s.se||[]).join(', ')||'-')}</p>
+<h3>A 평가</h3><p>${esc(so.a)||'<span class="mut">기록 없음</span>'}</p>
+<h3>P 계획</h3><p>${esc(so.p)||'<span class="mut">기록 없음</span>'}</p>
+<div class="row" style="justify-content:flex-end;margin-top:16px;gap:16px"><span>담당 치료사 <b>${esc(s.therapist||'-')}</b></span>${s.sign?`<img src="${s.sign.startsWith('data:image/png')?s.sign:''}" alt="서명" style="height:60px;background:#fff;border-radius:8px">`:'<span class="mut">서명 없음</span>'}</div></div>`}
+
+function vSv(p){const tool=p.svTool||DX[p.dx]?.tool;if(!tool)return `<h2>기능 설문</h2><p class="note">진단을 먼저 고르면 맞는 설문이 정해져요.</p>`;
+ if(run)return vRun(p);const T_=TOOLS[tool],r=ref(tool),list=p.surveys.filter(x=>x.tool===tool);const base=list[0]?scoreOf(tool,list[0].a):null;
+ return `<h2>기능 설문</h2><div class="g2"><div class="card"><label class="f" for="svt">설문</label><select id="svt" data-act="svt">${Object.entries(TOOLS).map(([k,v])=>`<option value="${k}" ${k===tool?'selected':''}>${v.n} · ${v.full}</option>`).join('')}</select>
+<p class="mut" style="margin-top:10px">${T_.items?T_.items.length:3}문항 · 각 0~${T_.max}점 · ${T_.dir<0?'점수가 낮을수록 좋아요':'점수가 높을수록 좋아요'}<br>MDC ${r.mdc} · MCID ${r.mcid}</p>
+<p class="mut">설문을 시작하면 문항을 소리 내어 읽어 줘요. 환자가 숫자로 대답하면 자동으로 점수가 들어가고, 못 알아들은 대답은 표시해 둬요.</p>
+<button class="pri" data-act="svstart">설문 시작</button></div>
+<div class="card"><h3 style="margin-top:0">지난 결과</h3>${list.length?list.map((x,i)=>{const sc=scoreOf(tool,x.a),j=i?judge(base,sc,T_.dir,r):null;return `<div class="yn" style="grid-template-columns:1fr auto"><span>${esc(x.date)} <b>${sc}</b>${T_.unit}${x.rev?.length?` <span class="badge b-bad">확인 ${x.rev.length}</span>`:''}</span>${j?`<span class="badge ${j.c}">${j.t}</span>`:'<span class="badge">처음</span>'}</div>`}).join(''):'<p class="mut">아직 없어요.</p>'}</div></div>`}
+function vRun(p){const T_=TOOLS[run.tool],items=run.items;
+ if(run.stage==='psfs')return `<h2>PSFS 활동 정하기</h2><div class="card"><p>환자가 통증 때문에 하기 어려운 활동 3가지를 적어요.</p>${[0,1,2].map(i=>`<div class="fld" style="margin-top:8px"><input id="ps-${i}" value="${esc(run.acts[i]||'')}" data-bind="run.acts.${i}" placeholder="활동 ${i+1}">${micBtn('ps-'+i,'')}</div>`).join('')}<p class="row" style="margin-top:14px"><button class="pri" data-act="psgo">설문 시작</button><button data-act="svstop">그만</button></p></div>`;
+ if(run.i>=items.length){const sc=scoreOf(run.tool,run.a);return `<h2>${T_.n} 결과</h2><div class="card qbox"><div class="big">${sc}<span style="font-size:20px">${T_.unit}</span></div><p class="mut">${T_.dir<0?'낮을수록 좋아요':'높을수록 좋아요'} · 최대 ${tmax(run.tool)}</p>
+${run.rev.length?`<p class="alert">못 알아들은 문항 ${run.rev.map(i=>i+1).join(', ')}번은 0점으로 들어가 있어요. 눌러서 고쳐 주세요.</p>`:''}
+<div class="tw"><table><tbody>${items.map((q,i)=>`<tr><td>${i+1}. ${esc(q)}</td><td><select aria-label="${i+1}번 점수" data-act="fix" data-i="${i}" style="width:80px">${Array.from({length:T_.max+1},(_,k)=>`<option ${run.a[i]===k?'selected':''}>${k}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+<p class="row" style="justify-content:center;margin-top:14px"><button class="pri" data-act="svsave">저장</button><button data-act="svstop">저장 안 함</button></p></div>`}
+ const i=run.i,v=run.a[i];return `<h2>${T_.n} <span class="mut" style="font-size:16px">${i+1} / ${items.length}</span></h2>
+<div class="card qbox"><p class="mut">0 = ${T_.lo} · ${T_.max} = ${T_.hi}</p><p class="q">${esc(items[i])}</p>
+<div class="row" style="justify-content:center;margin:12px 0"><button class="spk mic" data-act="read">${ICON.spk}<span>다시 읽기</span></button>${micBtn('ans','대답 듣기')}</div><p class="heard" id="heard-ans">${esc(run.heard||'')}</p>
+${nums('ans',v,T_.max)}
+<p class="row" style="justify-content:center;margin-top:14px"><button data-act="prev" ${i?'':'disabled'}>이전</button><button data-act="skip">다음</button><button data-act="svstop">그만</button></p></div>`}
+
+function vPg(p){const tool=DX[p.dx]?.tool,ss=p.sessions;const vi=Math.min(p._view??ss.length-1,ss.length-1);
+ const first=ss[0]?.pre,last=ss[ss.length-1]?.pre,jn=judge(first,last,-1,ref('nprs'));
+ const sv=tool?p.surveys.filter(x=>x.tool===tool):[],sb=sv[0]?scoreOf(tool,sv[0].a):null,sl=sv.length>1?scoreOf(tool,sv[sv.length-1].a):null,js=tool?judge(sb,sl,TOOLS[tool].dir,ref(tool)):null;
+ const adh=ss.filter(x=>x.hep!=null);const adhP=adh.length?Math.round(adh.reduce((a,x)=>a+x.hep,0)/(adh.length*7)*100):null;
+ return `<div class="row" style="justify-content:space-between"><h2>경과 보기</h2><button data-act="ptmode" aria-pressed="${showPt}">${showPt?'치료사 화면으로':'환자에게 보여주기'}</button></div>
+${!ss.length?'<p class="note">시술 기록이 쌓이면 그림과 그래프가 그려져요.</p>':''}
+<div class="g2 ${showPt?'pview':''}"><div class="card"><h3 style="margin-top:0">${showPt?'아픈 곳이 이렇게 변했어요':'통증 부위 (회차별 시술 전 통증)'}</h3>
+<div class="bodymap"><figure>${bodySVG('F',marksFor(p,ss[vi]?.pre))}<figcaption>앞</figcaption></figure><figure>${bodySVG('B',marksFor(p,ss[vi]?.pre))}<figcaption>뒤</figcaption></figure></div>
+${ss.length?`<label class="f" for="vi" style="margin-top:8px">${vi+1}회차 · ${esc(ss[vi].date)} · 통증 <b>${ss[vi].pre??'-'}</b>점</label><input id="vi" type="range" min="0" max="${ss.length-1}" value="${vi}" data-act="vi" style="padding:0">`:''}
+<p class="mut" style="margin-top:6px">색이 빨갈수록 아파요. 초록에 가까울수록 좋아진 거예요.</p></div>
+<div class="card"><h3 style="margin-top:0">한눈에 보기</h3>
+<div class="yn" style="grid-template-columns:1fr auto"><span>통증 ${first??'-'} → <b>${last??'-'}</b>점</span><span class="badge ${jn.c}">${jn.t}</span></div>
+${tool?`<div class="yn" style="grid-template-columns:1fr auto"><span>${TOOLS[tool].n} ${sb??'-'} → <b>${sl??'-'}</b>${TOOLS[tool].unit}</span><span class="badge ${js.c}">${js.t}</span></div>`:''}
+<div class="yn" style="grid-template-columns:1fr auto"><span>가정운동 수행률</span><b>${adhP==null?'-':adhP+'%'}</b></div>
+<div class="yn" style="grid-template-columns:1fr auto"><span>부작용</span><span>${esc([...new Set(ss.flatMap(x=>x.se||[]).filter(x=>x!=='없음'))].join(', ')||'없음')}</span></div>
+${showPt?'':`<p class="mut" style="margin-top:8px">MDC를 넘으면 측정 오차가 아닌 실제 변화, MCID까지 넘으면 환자가 좋아졌다고 느끼는 변화예요.</p>`}</div></div>
+<div class="g2" style="margin-top:16px"><div class="card"><h3 style="margin-top:0">통증 점수 (NPRS)</h3><div class="legend"><span><i style="background:var(--coral)"></i>시술 전</span><span><i style="background:var(--green2)"></i>시술 후</span>${showPt?'':'<span><i style="background:#7a8f88"></i>MCID 기준선</span>'}</div><div class="chart" id="c1"></div></div>
+<div class="card"><h3 style="margin-top:0">${tool?TOOLS[tool].n+' 기능 점수':'기능 점수'}</h3><div class="legend"><span><i style="background:var(--green2)"></i>점수</span>${showPt?'':'<span><i style="background:#7a8f88"></i>MDC</span><span><i style="background:var(--coral)"></i>MCID</span>'}</div><div class="chart" id="c2"></div>${tool&&sv.length<2?'<p class="mut">설문이 두 번 이상 쌓이면 변화가 보여요.</p>':''}</div></div>
+<div class="card" style="margin-top:16px"><h3 style="margin-top:0">가정운동 수행 (주당 일수)</h3>${adh.length?adh.map(x=>`<div class="row" style="flex-wrap:nowrap"><span style="width:64px;flex:none" class="mut">${md(x.date)}</span><div style="flex:1;background:var(--line);border-radius:6px;height:14px"><div style="width:${x.hep/7*100}%;background:var(--green2);height:14px;border-radius:6px"></div></div><b style="width:42px;text-align:right">${x.hep}/7</b></div>`).join(''):'<p class="mut">시술 기록에 ‘지난주 가정운동 일수’를 넣으면 보여요.</p>'}</div>
+${showPt?'':`<details class="card" style="margin-top:16px"><summary><b>MDC·MCID 기준값 설정</b></summary><p class="mut">연구마다 값이 달라요. 병원 기준에 맞게 고치세요.</p><div class="tw"><table><thead><tr><th>도구</th><th>MDC</th><th>MCID</th></tr></thead><tbody>
+${['nprs',...Object.keys(TOOLS)].map(k=>{const r=ref(k);return `<tr><td>${k==='nprs'?'NPRS':TOOLS[k].n}</td><td><input aria-label="${k} MDC" inputmode="decimal" value="${r.mdc}" data-ref="${k}.mdc" style="width:90px"></td><td><input aria-label="${k} MCID" inputmode="decimal" value="${r.mcid}" data-ref="${k}.mcid" style="width:90px"></td></tr>`}).join('')}</tbody></table></div></details>`}`}
+function drawPg(){const p=P(),ss=p.sessions,r=ref('nprs');if(ss.length){const b=ss[0].pre;
+ chart('c1',{x:ss.map((x,i)=>`${i+1}회`),min:0,max:10,series:[{v:ss.map(x=>x.pre),col:'#ff6f59'},{v:ss.map(x=>x.post),col:getComputedStyle(document.body).getPropertyValue('--green2').trim()||'#00463c'}],refs:showPt||b==null?[]:[{y:b-r.mcid,l:'MCID',col:'#7a8f88'}]})}
+ const tool=DX[p.dx]?.tool;if(!tool)return;const sv=p.surveys.filter(x=>x.tool===tool);if(!sv.length)return;const T_=TOOLS[tool],rr=ref(tool),sc=sv.map(x=>scoreOf(tool,x.a)),b=sc[0];
+ chart('c2',{x:sv.map(x=>md(x.date)),min:0,max:tmax(tool),series:[{v:sc,col:getComputedStyle(document.body).getPropertyValue('--green2').trim()||'#00463c'}],refs:showPt?[]:[{y:b+T_.dir*rr.mdc,l:'MDC',col:'#7a8f88'},{y:b+T_.dir*rr.mcid,l:'MCID',col:'#ff6f59',dash:'2 4',below:T_.dir<0}]})}
+
+function vHep(p){const rec=DX[p.dx]?.ex||[];const sel=new Map(p.hep.map(h=>[h.id,h]));const code=hepCode(p);
+ const card=(id)=>{const e=EX[id],h=sel.get(id);return `<div class="card ex"><div>${exSVG(id)}</div><div><b>${e.n}</b><p class="mut" style="margin:4px 0">${e.d}</p>
+<div class="row"><button data-act="hepT" data-k="${id}" aria-pressed="${!!h}" class="${h?'pri':''}">${h?'넣음':'넣기'}</button>${h?`<label class="mut">세트<input aria-label="세트" inputmode="numeric" value="${h.sets}" data-hep="${id}.sets" style="width:64px"></label><label class="mut">${e.hold?'횟수':'반복'}<input aria-label="반복" inputmode="numeric" value="${h.reps}" data-hep="${id}.reps" style="width:64px"></label>${e.hold?`<span class="mut">${e.hold}초 버티기</span>`:''}`:''}</div></div></div>`};
+ return `<h2>가정운동</h2><p class="mut">그림과 음성 안내로 따라 하는 운동을 골라 환자 휴대폰으로 보내요.</p>
+<div class="g2"><div><h3 style="margin-top:0">${DX[p.dx]?DX[p.dx].n+' 추천 운동':'추천 운동'}</h3><div style="display:grid;gap:10px">${rec.map(card).join('')||'<p class="note">진단을 고르면 추천 운동이 나와요.</p>'}</div>
+<details style="margin-top:14px"><summary><b>다른 운동 더 보기</b></summary><div style="display:grid;gap:10px;margin-top:10px">${Object.keys(EX).filter(k=>!rec.includes(k)).map(card).join('')}</div></details></div>
+<div><div class="card"><h3 style="margin-top:0">환자에게 보내기</h3>${p.hep.length?`<div id="qr" style="background:#fff;padding:12px;border-radius:12px;width:max-content;max-width:100%"></div>
+<p class="mut" style="word-break:break-all;margin-top:10px">${esc(hepURL(code))}</p><p class="row"><a class="badge" href="#${esc(code)}" style="padding:10px 14px">환자 화면 미리보기</a></p>
+<p class="mut">환자는 QR을 찍어 열고, 운동을 마칠 때마다 ‘오늘 완료’를 눌러요. 누른 기록은 아래에 바로 보여요.</p>`:'<p class="mut">왼쪽에서 운동을 하나 이상 넣으세요.</p>'}</div>${p.hep.length?`<div class="card" style="margin-top:14px"><h3 style="margin-top:0">환자 앱 수행 기록</h3><div id="hepLogs" class="mut">불러오는 중…</div></div>`:''}</div></div>`}
+function hepTok(p){if(!p.hepToken){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=crypto.getRandomValues(new Uint8Array(16));p.hepToken='K'+[...a].map(x=>c[x%c.length]).join('');save()}return p.hepToken}
+const hepCode=p=>'hep-'+hepTok(p)+'-'+p.hep.map(h=>`${h.id}${h.sets}x${h.reps}`).join('-');
+let progT=null;
+function pushProgram(p){if(!SB||!USER||!p||!p.hep.length)return;clearTimeout(progT);progT=setTimeout(async()=>{const r=await SB.from('hep_programs').upsert({token:hepTok(p),patient_code:p.id,items:p.hep});if(r.error)toast('운동 프로그램을 서버에 저장하지 못했어요.')},600)}
+async function loadHepLogs(p){const el=document.getElementById('hepLogs');if(!el||!SB||!p.hepToken)return;
+ const r=await SB.from('hep_logs').select('day,pain').eq('token',p.hepToken).gte('day',dayAdd(-13));if(r.error){el.textContent='기록을 불러오지 못했어요.';return}
+ const rows=r.data||[];const log={};rows.forEach(x=>log[x.day]=x);const days=[...Array(14)].map((_,i)=>dayAdd(i-13)),wk=days.slice(7).filter(d=>log[d]).length;
+ const pains=rows.map(x=>x.pain).filter(x=>x!=null),avg=pains.length?(pains.reduce((a,b)=>a+b,0)/pains.length).toFixed(1):'-';
+ el.innerHTML=`<p><b>최근 7일 중 ${wk}일</b> · 운동할 때 평균 통증 ${avg}점</p><div class="cal">${days.map(d=>`<div class="${log[d]?'d':''}">${md(d)}${log[d]?'<br>'+(log[d].pain??'✓'):''}</div>`).join('')}</div><p style="margin-top:10px"><button data-act="hepFill" data-v="${wk}">다음 회차 기록에 ${wk}일로 넣기</button></p>`}
+const hepURL=c=>(APP_URL||location.href.split('#')[0])+'#'+c;
+function drawQR(){const el=$('#qr');if(!el||!window.QRCode)return;el.innerHTML='';try{new QRCode(el,{text:hepURL(hepCode(P())),width:180,height:180,colorDark:'#00463c',colorLight:'#ffffff'})}catch(e){el.textContent='QR을 만들 수 없어요. 링크를 보내 주세요.'}}
+
+const FAQ=[
+['충격파 치료는 아픈가요?','시술하는 동안 따끔하거나 묵직하게 울리는 느낌이 있어요. 참기 힘들면 바로 말씀하세요. 강도를 낮춰 조절할 수 있어요.'],
+['몇 번 받아야 하나요?','보통 1주 간격으로 3~5회 받아요. 진단과 몸의 반응에 따라 횟수는 달라질 수 있어요.'],
+['언제부터 좋아지나요?','바로 가벼워지는 분도 있지만, 대개 몇 주에 걸쳐 서서히 좋아져요. 마지막 시술 뒤 6~12주까지 좋아지기도 해요.'],
+['시술 뒤 붉어지거나 멍이 들었어요.','피부가 붉어지거나 멍, 뻐근함이 1~2일 정도 갈 수 있어요. 심하게 붓거나 열이 나거나 저림이 오래가면 병원에 연락해 주세요.'],
+['시술 당일 운동해도 되나요?','가벼운 일상생활은 괜찮아요. 시술 당일에는 달리기나 점프처럼 무리한 운동은 피하고, 가정운동은 통증이 10점 중 3~4점을 넘지 않게 해 주세요.'],
+['진통소염제를 먹어도 되나요?','소염진통제가 치료 반응을 줄일 수 있다는 의견이 있어요. 복용 중이거나 먹고 싶다면 의사와 먼저 상의해 주세요.'],
+['찜질이나 샤워는 해도 되나요?','샤워는 괜찮아요. 시술 당일 뜨거운 찜질이나 사우나는 피하는 게 좋고, 불편하면 의료진과 상의해 주세요.'],
+['누가 받으면 안 되나요?','임신 중이거나, 피가 잘 멈추지 않거나 항응고제를 먹는 분, 시술 부위에 종양이나 감염이 있는 분, 성장판이 열린 청소년은 받으면 안 돼요. 해당되면 미리 알려 주세요.'],
+['가정운동은 왜 해야 하나요?','충격파는 회복을 돕는 자극이고, 힘줄과 근육을 튼튼하게 만드는 건 운동이에요. 둘을 함께 해야 효과가 오래가요.'],
+['몇 번 받아도 그대로면 어떻게 하나요?','3~5회 뒤에도 변화가 적으면 의사와 상의해 다른 치료를 함께 검토해요.'],
+['보험이 되나요?','병원과 보험 상품에 따라 달라요. 원무과에 문의해 주세요.']];
+function faqList(){return `<div style="display:grid;gap:8px">${FAQ.map(([q,a],i)=>`<details class="card"><summary><b>${q}</b></summary><p style="margin:10px 0">${a}</p><button class="spk mic" data-act="faqread" data-i="${i}">${ICON.spk}<span>읽어 주기</span></button></details>`).join('')}</div>`}
+function vFaq(){return `<h2>환자가 자주 묻는 질문</h2><p class="mut">환자에게 보여 주거나 읽어 줄 수 있어요. 가정운동 QR 화면에도 함께 나와요.</p>${faqList()}`}
+/* 환자 화면 */
+const hepToken=()=>location.hash.slice(5).split('-').find(s=>/^K[A-Z0-9]{16}$/.test(s))||'';
+function parseHep(){const parts=location.hash.slice(5).split('-');return parts.map(s=>{const m=s.match(/^([a-z]+)(\d+)x(\d+)$/);return m&&EX[m[1]]?{id:m[1],sets:+m[2],reps:+m[3]}:null}).filter(Boolean)}
+function hepLog(){try{return JSON.parse(localStorage.getItem('eswt-'+location.hash.slice(1))||'{}')}catch(e){return{}}}
+function hepSave(l){try{localStorage.setItem('eswt-'+location.hash.slice(1),JSON.stringify(l))}catch(e){}}
+let painPick=null,remoteLoaded='';
+async function syncPatientLogs(){const t=hepToken();if(!t||!SB||remoteLoaded===t)return;remoteLoaded=t;const r=await SB.rpc('get_hep_logs',{p_token:t});if(r.error)return;const l=hepLog();(r.data||[]).forEach(x=>{l[x.day]={pain:x.pain}});hepSave(l);renderPatientView()}
+function renderPatientView(){$('#hdr').hidden=true;syncPatientLogs();const list=parseHep(),log=hepLog();const days=[...Array(14)].map((_,i)=>dayAdd(i-13));const wk=days.slice(7).filter(d=>log[d]).length;const td=log[today()];
+ $('#main').innerHTML=`<div class="pview"><h1 style="font-size:34px;margin:8px 0 4px">나의 가정운동</h1><p class="mut">그림을 보며 음성 안내를 따라 하세요. 통증이 10점 중 3~4점을 넘으면 멈추세요.</p>
+<div style="display:grid;gap:12px;margin-top:16px">${list.map(h=>{const e=EX[h.id];return `<div class="card ex"><div>${exSVG(h.id)}</div><div><b style="font-size:19px">${e.n}</b><p style="margin:4px 0">${e.d}</p><p class="mut">${h.sets}세트 × ${h.reps}${e.hold?`회 (${e.hold}초 버티기)`:'회'}</p><button class="pri" data-act="play" data-k="${h.id}" data-s="${h.sets}" data-r="${h.reps}">음성 안내로 따라 하기</button></div></div>`}).join('')||'<p class="alert">운동 목록을 읽을 수 없어요. 치료사에게 QR을 다시 받으세요.</p>'}</div>
+<div class="card" style="margin-top:16px"><h3 style="margin-top:0">운동 기록</h3>
+${td?`<p class="ok">오늘 운동 완료 · 운동할 때 통증 ${td.pain??'-'}점</p>`:`<p>운동할 때 통증은 몇 점이었나요?</p><div class="nums">${Array.from({length:11},(_,i)=>`<button data-act="pp" data-v="${i}" aria-pressed="${painPick===i}">${i}</button>`).join('')}</div><p style="margin-top:12px"><button class="pri" data-act="done">오늘 운동 완료</button></p>`}
+<p style="margin-top:14px"><b>최근 7일 중 ${wk}일</b> 했어요</p><div class="cal">${days.map(d=>`<div class="${log[d]?'d':''}">${md(d)}${log[d]?'<br>완료':''}</div>`).join('')}</div>
+<p class="mut" style="margin-top:10px">다음 치료 때 이 화면을 치료사에게 보여 주세요.</p></div><h2 style="margin-top:22px">자주 묻는 질문</h2>${faqList()}<p style="margin-top:16px"><a href="#" class="mut">치료사 화면</a></p></div>`;bindAnims()}
+
+/* 따라 하기 */
+let playTok=0;
+const CNT=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열','열하나','열둘','열셋','열넷','열다섯','열여섯','열일곱','열여덟','열아홉','스물'];
+const cnt=n=>CNT[n]||String(n);const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function play(id,sets,reps){const e=EX[id],tok=++playTok;$('#layer').innerHTML=`<div class="player" role="dialog" aria-label="${esc(e.n)} 따라 하기"><div class="card"><h2>${esc(e.n)}</h2><svg viewBox="${VB}" id="psvg">${figure(e,0)}</svg><div class="counter" id="pc">준비</div><p id="pst" class="mut">${esc(e.d)}</p><button data-act="pstop">그만하기</button></div></div>`;
+ const svg=$('#psvg'),o={id,per:e.per,t0:performance.now(),fixed:0};anims.set(svg,o);const set=(t,s)=>{if(tok!==playTok)throw 0;$('#pc').textContent=t;if(s!=null)$('#pst').textContent=s};
+ const move=async(from,to,ms)=>{const t0=performance.now();while(performance.now()-t0<ms){if(tok!==playTok)throw 0;o.fixed=from+(to-from)*((performance.now()-t0)/ms);await sleep(30)}o.fixed=to};
+ try{await say(e.n+'. '+e.d);
+  for(let s=1;s<=sets;s++){set(`${s}세트`,`${s}세트 시작`);await say(`${s}세트 시작합니다`);
+   for(let r=1;r<=reps;r++){if(e.hold){set(cnt(r)+'번',`${e.hold}초 버티세요`);say(cnt(r)+'번째, 버티세요');await move(0,1,1500);for(let k=e.hold;k>0;k--){set(`${k}초`);if(k%10===0&&k!==e.hold)say(k+'초');await sleep(1000)}say('천천히 푸세요');await move(1,0,1500)}
+    else{set(String(r));say(cnt(r));await move(0,1,e.per/2);await move(1,0,e.per/2)}}
+   if(s<sets){set('쉬기','30초 쉬어요');await say('30초 쉬세요');for(let k=30;k>0;k--){set(`${k}초`);await sleep(1000)}}}
+  set('끝','잘하셨어요');await say('잘하셨어요. 운동이 끝났습니다.')}catch(x){}}
+
+/* ---------- 서명 ---------- */
+function initSig(){const c=$('#sig');if(!c)return;const s=cur(P());const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.lineWidth=2.4;g.lineCap='round';g.strokeStyle='#10201b';
+ if(s.sign){const im=new Image();im.onload=()=>g.drawImage(im,0,0,r.width,r.height);im.src=s.sign}
+ let dn=false,last;const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ c.onpointerdown=e=>{dn=true;last=pt(e);c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!dn)return;const q=pt(e);g.beginPath();g.moveTo(...last);g.lineTo(...q);g.stroke();last=q};
+ c.onpointerup=()=>{if(!dn)return;dn=false;s.sign=c.toDataURL('image/png');const d=new Date();s.signedAt=`${today()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;save()}}
+
+/* ---------- 말 해석 ---------- */
+function parseTx(text,s){const t=norm(text);let m;
+ if(/방사|레이디얼/.test(t))s.type='방사형';if(/집중|포커스/.test(t))s.type='집중형';
+ if(m=t.match(/(\d+(?:\.\d+)?)\s*(헤르츠|헤르쯔|hz|헬츠)/i)||t.match(/주파수\s*(\d+(?:\.\d+)?)/))s.hz=+m[1];
+ if(m=t.match(/(\d{2,5})\s*(타|발|샷)/))s.shots=+m[1];
+ if(m=t.match(/(\d+(?:\.\d+)?)\s*(바|bar)/i)){s.en=+m[1];s.unit='bar'}else if(m=t.match(/(?:강도|에너지)\s*(\d+(?:\.\d+)?)/))s.en=+m[1];
+ else if(/(강도|에너지)[^\d]*(올려|높여)/.test(t)&&s.en!=='')s.en=+(+s.en+(s.unit==='bar'?0.5:0.02)).toFixed(2);
+ else if(/(강도|에너지)[^\d]*(내려|낮춰)/.test(t)&&s.en!=='')s.en=+(+s.en-(s.unit==='bar'?0.5:0.02)).toFixed(2);
+ if(m=t.match(/전\D{0,6}?(\d{1,2})/)){const v=+m[1];if(v<=10)s.pre=v}
+ if(m=t.match(/후\D{0,6}?(\d{1,2})/)){const v=+m[1];if(v<=10)s.post=v}
+ const se=[];if(/멍/.test(t))se.push('멍');if(/붉|발적/.test(t))se.push('피부 붉어짐');if(/부기|부어|붓/.test(t))se.push('부기');if(/저림|저려/.test(t))se.push('저림');if(/악화|더 아/.test(t))se.push('통증 일시 악화');if(/부작용\s*없|반응\s*없/.test(t))se.push('없음');
+ if(se.length)s.se=[...new Set(se)];
+ if(m=t.match(/운동\D{0,6}?(\d)\s*일/))s.hep=Math.min(7,+m[1])}
+const OBJKEY=[/통증|페인|pain/i,/유발점|트리거|trigger/i,/긴장|하이퍼|토너|hyper/i,/압통|텐더|tender/i,/연축|스패즘|경련|spasm/i,/염증|인플라|inflam/i,/거상|엘리베|elevat/i,/부종|붓|스웰|swell/i,/가동|ROM|범위/i];
+function parseObj(text,o){text.split(/[,.、]|그리고/).forEach(seg=>{OBJKEY.forEach((re,i)=>{if(!re.test(seg))return;const neg=/없|아니|음성/.test(seg);if(neg){o[i]=false;return}
+ const loc=seg.replace(re,'').replace(/있음|있어요|있습니다|있고|있다/g,'').trim();o[i]=loc||1})})}
+function parseScr(text,p){const w=text.replace(/\s/g,'');if(/레드플래그없|레드플레그없|위험신호없/.test(w))RED.forEach((_,i)=>p.red[i]=false);if(/금기없|금기사항없/.test(w))CONTRA.forEach((_,i)=>p.contra[i]=false);
+ RED.forEach((r,i)=>{const k=r.slice(0,3).replace(/\s/g,'');if(w.includes(k))p.red[i]=!/없/.test(w.split(k)[1]?.slice(0,4)||'')});
+ CONTRA.forEach((r,i)=>{const k=r.slice(0,2);if(w.includes(k)&&!/금기없/.test(w))p.contra[i]=!/없|아니/.test(w.split(k)[1]?.slice(0,4)||'')});
+ if([...RED,...CONTRA].every((_,i)=>true))p.screened=today()}
+function autoA(p,s){const d=DX[p.dx],out=[];if(d)out.push(`${d.n}(${p.side==='R'?'오른쪽':p.side==='L'?'왼쪽':'양쪽'}) 소견`);
+ const yes=d?d.sx.filter((_,i)=>p.sx[i]):[];if(yes.length)out.push('주요 증상: '+yes.join(', '));
+ const f=p.sessions[0];if(f&&s.pre!=null&&f!==s){const j=judge(f.pre,s.pre,-1,ref('nprs'));out.push(`통증 ${f.pre}→${s.pre}점 (${j.t})`)}else if(s.pre!=null)out.push(`시술 전 통증 ${s.pre}점`);
+ if(s.pre!=null&&s.post!=null)out.push(`시술 직후 ${s.pre-s.post>=0?s.pre-s.post+'점 감소':s.post-s.pre+'점 증가'}`);
+ const tool=d?.tool,sv=tool?p.surveys.filter(x=>x.tool===tool):[];if(sv.length){const a=scoreOf(tool,sv[0].a),b=scoreOf(tool,sv[sv.length-1].a);out.push(sv.length>1?`${TOOLS[tool].n} ${a}→${b} (${judge(a,b,TOOLS[tool].dir,ref(tool)).t})`:`${TOOLS[tool].n} ${a}점`)}
+ if(s.se?.length&&!s.se.includes('없음'))out.push('시술 반응: '+s.se.join(', '));return out.join('. ')}
+function autoP(p,s){const d=DX[p.dx],out=[];out.push(`다음 회차 충격파 ${s.type} ${s.en}${s.unit} · ${s.hz}Hz · ${s.shots}타 유지${d?` (${d.pre.int})`:''}`);
+ if(p.hep.length)out.push('가정운동: '+p.hep.map(h=>`${EX[h.id].n} ${h.sets}×${h.reps}`).join(', '));
+ if(d)out.push(`${TOOLS[d.tool].n} 재평가는 3~4회차 뒤`);if(s.post!=null&&s.pre!=null&&s.post>s.pre)out.push('통증 악화 시 강도 낮추기 검토');return out.join('. ')}
+function autoS(p){const h=p.hx||{};return [h.s&&('강도 '+h.s),h.p,h.t].filter(Boolean).join('. ')}
+
+/* ---------- 이벤트 ---------- */
+function setPath(obj,path,val){const ks=path.split('.');let o=obj;for(let i=0;i<ks.length-1;i++){o[ks[i]]=o[ks[i]]??{};o=o[ks[i]]}o[ks.at(-1)]=val}
+function getTarget(f){const p=P();const [h,...rest]=f.split('.');
+ if(h==='s')return[cur(p),rest.join('.')];if(h==='soap')return[cur(p).soap,rest.join('.')];if(h==='obj')return[cur(p).soap.o,rest.join('.')];if(h==='run')return[run,rest.join('.')];return[p,f]}
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.bind){const[o,k]=getTarget(t.dataset.bind);let v=t.value;if(t.dataset.bind.startsWith('obj.'))v=v||1;setPath(o,k,v);if(t.dataset.bind==='s.therapist')S.therapist=v;save()}
+ if(t.dataset.ref){const[k,f]=t.dataset.ref.split('.');S.ref[k]={...(S.ref[k]||{}),[f]:+t.value||0};save()}
+ if(t.dataset.hep){const[k,f]=t.dataset.hep.split('.');const h=P().hep.find(x=>x.id===k);if(h){h[f]=Math.max(1,parseInt(t.value)||1);save();pushProgram(P());const q=$('#qr');if(q)drawQR()}}
+ if(t.dataset.act==='vi'){P()._view=+t.value;save();render()}});
+document.addEventListener('change',e=>{const t=e.target,p=P();
+ if(t.id==='pid'){const n=t.value.trim();if(!n||n===p.id)return;if(S.patients[n]){toast('이미 있는 환자 번호예요.');t.value=p.id;return}delete S.patients[p.id];p.id=n;delete p.demo;S.patients[n]=p;S.cur=n;save();nav()}
+ if(t.id==='ptSel'){S.cur=t.value;editIdx=null;run=null;soapView=null;save();render()}
+ if(t.id==='mapF'){mapF=+t.value;return}
+ if(t.dataset.act==='svt'){p.svTool=t.value;save();render()}
+ if(t.dataset.act==='fix'){run.a[+t.dataset.i]=+t.value;run.rev=run.rev.filter(x=>x!==+t.dataset.i);render()}
+ if(t.id==='imp'&&t.files[0]){t.files[0].text().then(x=>{try{const d=JSON.parse(x);if(d.patients){for(const k in d.patients){d.patients[k]._rid=S.patients[k]?._rid;dirty.add(k)}S.patients={...S.patients,...d.patients};if(d.ref)S.ref=d.ref;save();render();toast('불러왔어요.')}}catch(err){toast('백업 파일을 읽을 수 없어요.')}})}});
+document.addEventListener('click',e=>{const mp=e.target.closest('[data-map]');if(mp){const svg=mp.querySelector('svg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());const p=P();p.painMap=p.painMap||[];p.painMap.push({v:mp.dataset.map,x:Math.round(q.x),y:Math.round(q.y),val:mapVal,f:mapF});save();render();return}
+ const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.act,p=P();
+ if(a==='tab'){tab=b.dataset.k;soapView=null;render();scrollTo(0,0);return}
+ if(a==='mic'){const k=b.dataset.k;return micFor(k,b,p)}
+ if(a==='set'&&b.dataset.f==='mapVal'){mapVal=+b.dataset.v;render();return}
+ if(a==='set'){const f=b.dataset.f;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)&&!['sex','side'].includes(f)&&!f.startsWith('s.type')?+v:v;
+  if(f==='ans'){answer(v);return}
+  if(f.startsWith('obj.')){const i=f.split('.')[1],o=cur(p).soap.o;o[i]=v?(typeof o[i]==='string'?o[i]:1):false;save();render();return}
+  const[o,k]=getTarget(f);setPath(o,k,v);if(/^(red|contra)\./.test(f))p.screened=today();save();render();return}
+ if(a==='se'){const s=cur(p),v=b.dataset.v;if(v==='없음')s.se=s.se.includes('없음')?[]:['없음'];else{s.se=s.se.filter(x=>x!=='없음');s.se=s.se.includes(v)?s.se.filter(x=>x!==v):[...s.se,v]}save();render();return}
+ if(a==='newPt'){}
+ if(a==='dx'){p.dx=b.dataset.k;p.sx={};p.svTool=null;delete p._draft;save();render();return}
+ if(a==='allclear'){RED.forEach((_,i)=>p.red[i]=false);CONTRA.forEach((_,i)=>p.contra[i]=false);p.screened=today();save();render();return}
+ if(a==='saveS'){const s=cur(p);if(s.pre==null&&!s.shots){toast('설정이나 통증 점수를 넣어 주세요.');return}
+  if(editIdx==null){p.sessions.push(s);delete p._draft}editIdx=null;save();toast('저장했어요.');render();return}
+ if(a==='edit'){editIdx=+b.dataset.i;render();scrollTo(0,0);return}
+ if(a==='cancelEdit'){editIdx=null;render();return}
+ if(a==='soapv'){soapView=+b.dataset.i;render();scrollTo(0,0);return}
+ if(a==='soapclose'){soapView=null;render();return}
+ if(a==='autoA'){cur(p).soap.a=autoA(p,cur(p));save();render();return}
+ if(a==='autoP'){cur(p).soap.p=autoP(p,cur(p));save();render();return}
+ if(a==='autoS'){const s=cur(p);s.soap.s=[s.soap.s,autoS(p)].filter(Boolean).join('. ');save();render();return}
+ if(a==='sigclr'){const s=cur(p);s.sign='';s.signedAt='';save();render();return}
+ if(a==='svstart'){const tool=p.svTool||DX[p.dx].tool;run={tool,i:0,a:[],rev:[],items:TOOLS[tool].items||[],acts:[...(p.psfs||[])],heard:''};if(tool==='psfs'){run.stage='psfs';render();return}render();readQ();return}
+ if(a==='psgo'){run.acts=[0,1,2].map(i=>(run.acts[i]||'').trim()||`활동 ${i+1}`);p.psfs=run.acts;run.items=run.acts.map(x=>`${x}을(를) 얼마나 할 수 있나요?`);run.stage=null;save();render();readQ();return}
+ if(a==='read'){readQ();return}
+ if(a==='prev'){run.i=Math.max(0,run.i-1);run.heard='';render();readQ();return}
+ if(a==='skip'){if(run.a[run.i]==null){run.a[run.i]=0;run.rev.push(run.i)}run.i++;run.heard='';render();if(run.i<run.items.length)readQ();return}
+ if(a==='svstop'){run=null;stopSpeak();render();return}
+ if(a==='svsave'){p.surveys.push({date:today(),tool:run.tool,a:run.a.map(x=>x??0),rev:run.rev});run=null;save();toast('설문을 저장했어요.');render();return}
+ if(a==='ptmode'){showPt=!showPt;render();return}
+ if(a==='hepT'){const k=b.dataset.k,i=p.hep.findIndex(h=>h.id===k);if(i>=0)p.hep.splice(i,1);else p.hep.push({id:k,sets:EX[k].sets,reps:EX[k].reps});save();pushProgram(p);render();return}
+ if(a==='export'){exportData();return}
+ if(a==='del'){if(!delArm){delArm=true;render();setTimeout(()=>{delArm=false},4000);return}delArm=false;if(p._rid&&SB)SB.from('patients').delete().eq('id',p._rid).then(r=>{if(r.error)toast('서버에서 지우지 못했어요.')});delete S.patients[p.id];S.cur=Object.keys(S.patients)[0]||null;save();render();return}
+ if(a==='play'){play(b.dataset.k,+b.dataset.s,+b.dataset.r);return}
+ if(a==='pstop'){playTok++;stopSpeak();$('#layer').innerHTML='';return}
+ if(a==='faqread'){const[q,an]=FAQ[+b.dataset.i];say(q+' '+an);return}
+ if(a==='pp'){painPick=+b.dataset.v;renderPatientView();return}
+ if(a==='done'){const l=hepLog();l[today()]={pain:painPick};hepSave(l);renderPatientView();const t=hepToken();if(t&&SB)SB.rpc('log_hep',{p_token:t,p_day:today(),p_pain:painPick??0}).then(r=>{if(r.error)toast('서버에 보내지 못했어요. 이 기기에는 저장됐어요.')});return}
+ if(a==='hepFill'){cur(p).hep=+b.dataset.v;save();toast('다음 회차 기록에 넣었어요.');return}
+ if(a==='mapdel'){p.painMap.splice(+b.dataset.i,1);save();render();return}
+ if(a==='authMode'){authMode=authMode==='in'?'up':'in';authMsg='';render();return}});
+$('#newPt').onclick=()=>{let n=1,id;do{id='새환자-'+n++}while(S.patients[id]);S.patients[id]=blank(id);S.cur=id;tab='info';editIdx=null;run=null;save();render();setTimeout(()=>{const i=$('#pid');i?.focus();i?.select()},50)};
+
+function micFor(k,b,p){
+ if(k==='demo')return listen(k,t=>{const n=norm(t);let m;if(/여/.test(t))p.sex='여';else if(/남/.test(t))p.sex='남';if(m=n.match(/(\d{1,3})\s*(세|살)/)||n.match(/(\d{1,3})/))p.age=+m[1];
+  if(m=t.match(/직업\s*(?:은|는)?\s*([^,.]+)/))p.job=m[1].trim();else if(m=n.match(/(?:세|살)\s+([^,.]+)/))p.job=m[1].replace(/입니다|이에요|예요/,'').trim();save();render()},b);
+ if(k.startsWith('hx-'))return listen(k,t=>{const f=k.slice(3);p.hx[f]=[p.hx[f],t].filter(Boolean).join(' ');save();render()},b);
+ if(k==='scr')return listen(k,t=>{parseScr(t,p);save();render()},b);
+ if(k==='sx')return listen(k,t=>{const n=norm(t);const re=/(\d+)\s*번\s*(예|네|있|아니|없|노)/g;let m,hit=0;while(m=re.exec(n)){const i=+m[1]-1;if(DX[p.dx]?.sx[i]!=null){p.sx[i]=!/아니|없|노/.test(m[2]);hit++}}if(!hit)toast('“1번 예, 2번 아니오”처럼 말해 주세요.');save();render()},b);
+ if(k==='tx')return listen(k,t=>{parseTx(t,cur(p));save();render()},b);
+ if(k==='obj')return listen(k,t=>{parseObj(t,cur(p).soap.o);save();render()},b);
+ if(k.startsWith('so-'))return listen(k,t=>{const f=k.slice(3),s=cur(p).soap;s[f]=[s[f],t].filter(Boolean).join(' ');save();render()},b);
+ if(k.startsWith('ps-'))return listen(k,t=>{run.acts[+k.slice(3)]=t;render()},b);
+ if(k==='ans')return listen(k,t=>{run.heard='들은 말: '+t;const v=answerNum(t,TOOLS[run.tool].max);if(v==null){render();toast('숫자를 못 알아들었어요. 다시 말하거나 눌러 주세요.');return}answer(v)},b)}
+function answer(v){run.a[run.i]=v;run.rev=run.rev.filter(x=>x!==run.i);run.i++;run.heard='';render();if(run.i<run.items.length)setTimeout(readQ,250);else say('설문이 끝났습니다. 수고하셨어요.')}
+function readQ(){if(!run||run.i>=run.items.length)return;const T_=TOOLS[run.tool];const pre=run.i===0?`0점은 ${T_.lo}, ${T_.max}점은 ${T_.hi}입니다. `:'';say(`${pre}${run.i+1}번. ${run.items[run.i]}. 0에서 ${T_.max} 사이 숫자로 말씀해 주세요.`)}
+async function exportData(){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),name=`웨이브라이프-백업-${today()}.json`;const dl=await use('downloads');
+ if(dl){try{await dl.save({filename:name,data:blob})}catch(e){toast('저장하지 않았어요.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+let authMode='in',authMsg='';
+function renderLogin(){$('#nav').innerHTML='';$('.pt').hidden=true;
+ $('#main').innerHTML=`<div class="card" style="max-width:440px;margin:20px auto"><h2>${authMode==='in'?'치료사 로그인':'치료사 가입'}</h2><p class="mut">환자 기록은 로그인한 치료사 본인만 볼 수 있어요.</p>
+<form id="authF"><label class="f" for="em">이메일</label><input id="em" type="email" autocomplete="email" required><label class="f" for="pw" style="margin-top:10px">비밀번호 (6자 이상)</label><input id="pw" type="password" autocomplete="${authMode==='in'?'current-password':'new-password'}" minlength="6" required>
+<p style="margin-top:14px"><button class="pri" style="width:100%">${authMode==='in'?'로그인':'가입하기'}</button></p></form>
+${authMsg?`<p class="note">${esc(authMsg)}</p>`:''}<p class="row" style="justify-content:center"><button class="ghost" data-act="authMode">${authMode==='in'?'처음이면 가입하기':'이미 계정이 있어요'}</button></p></div>`}
+document.addEventListener('submit',async e=>{if(e.target.id!=='authF')return;e.preventDefault();const em=$('#em').value.trim(),pw=$('#pw').value;
+ if(!SB){authMsg='서버에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요.';return render()}
+ const btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='확인 중…';
+ const r=authMode==='in'?await SB.auth.signInWithPassword({email:em,password:pw}):await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin}});
+ if(r.error){const m=r.error.message;authMsg=/Invalid login/i.test(m)?'이메일이나 비밀번호가 맞지 않아요.':/not confirmed/i.test(m)?'가입 확인 메일의 링크를 먼저 눌러 주세요.':/already registered/i.test(m)?'이미 가입된 이메일이에요. 로그인해 주세요.':m;render();return}
+ if(authMode==='up'&&!r.data.session){authMsg='가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인하세요.';authMode='in';render()}});
+async function startUser(){$('.pt').hidden=true;$('#nav').innerHTML='';$('#main').innerHTML='<p>기록을 불러오는 중…</p>';
+ try{await loadRemote()}catch(e){try{S=JSON.parse(localStorage.getItem(KEY+'-'+USER.id))||S}catch(x){}toast('서버에서 불러오지 못해 이 기기에 저장된 기록을 보여 줘요.')}render()}
+$('#logout').onclick=()=>{SB?.auth.signOut()};
+function boot(){if(!SB){render();return}
+ SB.auth.onAuthStateChange((ev,session)=>{const u=session?.user||null;if(ev!=='INITIAL_SESSION'&&(u?.id||null)===(USER?.id||null))return;USER=u;
+  if(USER)setTimeout(startUser,0);else{S={patients:{},cur:null,ref:{},therapist:''};render()}});
+ render()}
+addEventListener('hashchange',render);
+boot();
+}
+</script>
+
+</body></html>
