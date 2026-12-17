@@ -248,7 +248,7 @@ const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.res
 function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null,fin=()=>{},par=()=>{},st=()=>{};
  return{onFinal(f){fin=f},onPartial(f){par=f},onState(f){st=f},
  start(){rec=new SR();rec.lang='ko-KR';rec.interimResults=true;rec.continuous=false;
-  rec.onresult=e=>{let t='',f=false;for(let i=e.resultIndex;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)f=true}f?fin({text:t}):par({text:t})};
+  rec.onresult=e=>{const r=e.results[e.results.length-1];const t=r[0].transcript.trim();r.isFinal?fin({text:t}):par({text:t})};
   rec.onend=()=>st({state:'idle'});rec.onerror=e=>{st({state:'idle'});if(e.error==='not-allowed')toast('브라우저에서 마이크 권한을 허용해 주세요.')};
   try{rec.start();st({state:'listening'})}catch(e){}return Promise.resolve()},
  stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
@@ -679,12 +679,12 @@ $('#newPt').onclick=()=>{let n=1,id;do{id='새환자-'+n++}while(S.patients[id])
 function micFor(k,b,p){
  if(k==='demo')return listen(k,t=>{const n=norm(t);let m;if(/여/.test(t))p.sex='여';else if(/남/.test(t))p.sex='남';if(m=n.match(/(\d{1,3})\s*(세|살)/)||n.match(/(\d{1,3})/))p.age=+m[1];
   if(m=t.match(/직업\s*(?:은|는)?\s*([^,.]+)/))p.job=m[1].trim();else if(m=n.match(/(?:세|살)\s+([^,.]+)/))p.job=m[1].replace(/입니다|이에요|예요/,'').trim();save();render()},b);
- if(k.startsWith('hx-'))return listen(k,t=>{const f=k.slice(3);p.hx[f]=[p.hx[f],t].filter(Boolean).join(' ');save();render()},b);
+ if(k.startsWith('hx-'))return listen(k,t=>{const f=k.slice(3);p.hx[f]=t.trim();save();render()},b);
  if(k==='scr')return listen(k,t=>{parseScr(t,p);save();render()},b);
  if(k==='sx')return listen(k,t=>{const n=norm(t);const re=/(\d+)\s*번\s*(예|네|있|아니|없|노)/g;let m,hit=0;while(m=re.exec(n)){const i=+m[1]-1;if(DX[p.dx]?.sx[i]!=null){p.sx[i]=!/아니|없|노/.test(m[2]);hit++}}if(!hit)toast('“1번 예, 2번 아니오”처럼 말해 주세요.');save();render()},b);
  if(k==='tx')return listen(k,t=>{parseTx(t,cur(p));save();render()},b);
  if(k==='obj')return listen(k,t=>{parseObj(t,cur(p).soap.o);save();render()},b);
- if(k.startsWith('so-'))return listen(k,t=>{const f=k.slice(3),s=cur(p).soap;s[f]=[s[f],t].filter(Boolean).join(' ');save();render()},b);
+ if(k.startsWith('so-'))return listen(k,t=>{const f=k.slice(3),s=cur(p).soap;s[f]=t.trim();save();render()},b);
  if(k.startsWith('ps-'))return listen(k,t=>{run.acts[+k.slice(3)]=t;render()},b);
  if(k==='ans')return listen(k,t=>{run.heard='들은 말: '+t;const v=answerNum(t,TOOLS[run.tool].max);if(v==null){render();toast('숫자를 못 알아들었어요. 다시 말하거나 눌러 주세요.');return}answer(v)},b)}
 function answer(v){run.a[run.i]=v;run.rev=run.rev.filter(x=>x!==run.i);run.i++;run.heard='';render();if(run.i<run.items.length)setTimeout(readQ,250);else say('설문이 끝났습니다. 수고하셨어요.')}
