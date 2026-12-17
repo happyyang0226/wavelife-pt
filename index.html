@@ -59,7 +59,7 @@ label.f{display:block;font-size:14px;color:var(--mut);font-weight:500;margin-bot
 .dx{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
 .dx button{text-align:left;min-height:56px}.dx button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
 .nums{display:flex;flex-wrap:wrap;gap:4px}.nums button{min-width:44px;padding:6px}
-.nums button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent}
+.nums button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent;box-shadow:0 0 0 3px var(--coral);font-weight:700}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}
 .badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line)}
@@ -245,33 +245,46 @@ function blank(id){return {id,sex:'',age:'',job:'',created:today(),hx:{},red:{},
 /* ---------- 음성 ---------- */
 let D=null,T=null,listening=false,dTarget=null,dKey='';
 const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null,fin=()=>{},par=()=>{},st=()=>{};
- return{onFinal(f){fin=f},onPartial(f){par=f},onState(f){st=f},
- start(){rec=new SR();rec.lang='ko-KR';rec.interimResults=true;rec.continuous=false;
-  rec.onresult=e=>{const r=e.results[e.results.length-1];const t=r[0].transcript.trim();r.isFinal?fin({text:t}):par({text:t})};
-  rec.onend=()=>st({state:'idle'});rec.onerror=e=>{st({state:'idle'});if(e.error==='not-allowed')toast('브라우저에서 마이크 권한을 허용해 주세요.')};
-  try{rec.start();st({state:'listening'})}catch(e){}return Promise.resolve()},
- stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
+const LISTEN_MS=10000;
+function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null,fin=()=>{},par=()=>{},st=()=>{},acc='',timer=null,api;
+ const add=t=>{t=t.trim();if(!t)return;if(acc&&t.startsWith(acc))acc=t;else if(!acc.endsWith(t))acc=(acc+' '+t).trim()};
+ return api={early:null,onFinal(f){fin=f},onPartial(f){par=f},onState(f){st=f},
+ start(){acc='';rec=new SR();rec.lang='ko-KR';rec.interimResults=true;rec.continuous=true;
+  rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)add(r[0].transcript);else interim=r[0].transcript}
+   par({text:(acc+' '+interim).trim()});if(api.early&&acc&&api.early(acc))api.stop()};
+  rec.onend=()=>{clearTimeout(timer);const t=acc;acc='';if(t)fin({text:t});st({state:'idle'})};
+  rec.onerror=e=>{if(e.error==='not-allowed')toast('브라우저에서 마이크 권한을 허용해 주세요.')};
+  try{rec.start();st({state:'listening'});timer=setTimeout(()=>api.stop(),LISTEN_MS)}catch(e){}return Promise.resolve()},
+ stop(){clearTimeout(timer);try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
 use('dictation').then(d=>{d=d||webDict();D=d;if(!d)return;
  d.onFinal(({text})=>{dTarget?.final(text)});
  d.onPartial(({text})=>{const h=document.getElementById('heard-'+dKey);if(h)h.textContent='듣는 중: '+text});
  d.onState(({state})=>{listening=state==='listening';if(!listening){dKey_off()}micUI()});
 });
 use('tts').then(t=>{T=t});
-function dKey_off(){document.querySelectorAll('.mic.on').forEach(b=>b.classList.remove('on'))}
+function dKey_off(){clearInterval(cdT);document.querySelectorAll('.mic.on').forEach(b=>b.classList.remove('on'))}
 function micUI(){document.querySelectorAll('.mic').forEach(b=>b.classList.toggle('on',listening&&b.dataset.k===dKey))}
 function micBtn(k,label='말로 입력'){return `<button type="button" class="mic" data-act="mic" data-k="${k}">${ICON.mic}<span>${label}</span></button>`}
-function listen(k,final,btn){
+let cdT=null;
+function listen(k,final,btn,early=null){
  if(!D){toast('이 화면에서는 음성 입력을 쓸 수 없어요. 직접 입력해 주세요.');return}
  if(listening&&dKey===k){D.stop().catch(()=>{});return}
- dKey=k;dTarget={final:t=>{final(t);const h=document.getElementById('heard-'+k);if(h)h.textContent='들은 말: '+t}};
+ dKey=k;dTarget={final:t=>{const h=document.getElementById('heard-'+k);if(h)h.textContent='들은 말: '+t;final(t)}};
+ if('early' in D)D.early=early;
  stopSpeak();
+ clearInterval(cdT);const t0=Date.now();cdT=setInterval(()=>{const h=document.getElementById('heard-'+k);const left=Math.ceil((LISTEN_MS-(Date.now()-t0))/1000);
+  if(left<=0||dKey!==k){clearInterval(cdT);return}if(h&&!/^듣는 중: ./.test(h.textContent))h.textContent=`듣는 중… ${left}초 남음 (말을 마치면 마이크를 다시 눌러도 돼요)`},300);
  D.start().catch(e=>{if(e?.code==='not_granted'){D=null;toast('마이크 사용이 허용되지 않아 직접 입력으로 바꿨어요.')}});
  if(btn)btn.classList.add('on')}
 async function say(text){
  if(listening&&D){try{await D.stop()}catch(e){}}
  if(T){try{await T.speak(text,{language:'ko'})}catch(e){}return}
- if('speechSynthesis' in window){return new Promise(r=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.onend=r;u.onerror=r;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){r()}})}}
+ if(!('speechSynthesis' in window)){toast('이 브라우저는 읽어 주기를 지원하지 않아요.');return}
+ return new Promise(r=>{let done=false;const end=()=>{if(!done){done=true;r()}};
+  try{const ss=speechSynthesis;const go=()=>{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';const v=koVoice();if(v)u.voice=v;u.rate=0.95;u.onend=end;u.onerror=end;ss.resume();ss.speak(u)};
+   if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,150)}else go();setTimeout(end,Math.max(5000,text.length*330))}catch(e){end()}})}
+function koVoice(){try{const vs=speechSynthesis.getVoices();return vs.find(v=>/ko[-_]KR/i.test(v.lang))||vs.find(v=>/^ko/i.test(v.lang))||null}catch(e){return null}}
+try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',()=>{})}catch(e){}
 function stopSpeak(){try{T?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function toast(m){const t=document.createElement('div');t.className='note';t.style.cssText='position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.2)';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)}
 
@@ -285,10 +298,14 @@ function norm(t){t=' '+String(t)+' ';
  t=t.replace(/([영공일이삼사오육칠팔구십백천]{1,6})(?=\s*(타|발|샷|헤르츠|헤르쯔|바|점|세|살|회|번|일|bar|Hz))/g,m=>/^[십백천일이삼사오육칠팔구영공]+$/.test(m)&&!/^이$/.test(m)?String(sino(m)):m);
  t=t.replace(/(\d+)\s*(\d{3})(?=\s*(타|발|샷))/g,'$1$2');
  return t.replace(/,/g,'')}
-function answerNum(text,max){const t=norm(text);let m=t.match(/(\d+(?:\.\d+)?)/);if(m){const v=+m[1];return v<=max?Math.round(v):null}
- const w=t.replace(/\s/g,'');for(const [k,v] of NATIVE){if(w.startsWith(k)||w.includes(k+'점'))return +v<=max?+v:null}
- const s=w.match(/^([영공일이삼사오육칠팔구십]+)/);if(s){const v=sino(s[1]);return v<=max?v:null}
- if(/전혀|없어|없음|하나도/.test(w)&&max)return null;return null}
+const NATN={열:10,아홉:9,여덟:8,일곱:7,여섯:6,다섯:5,넷:4,셋:3,둘:2,하나:1,영:0,공:0,빵:0};
+function answerNum(text,max){const t=norm(text);const m=t.match(/(\d+(?:\.\d+)?)/);if(m){const v=+m[1];return v<=max?Math.round(v):null}
+ for(const tk of t.replace(/[.,!?~]/g,' ').split(/\s+/).filter(Boolean)){const w=tk.replace(/(점이요|점입니다|점이에요|점|이요|요|입니다|이에요|예요)$/,'');
+  if(w in NATN)return NATN[w]<=max?NATN[w]:null;
+  if(/^(한|두|세|네)$/.test(w)&&/점/.test(tk)){const v={한:1,두:2,세:3,네:4}[w];return v<=max?v:null}
+  if(/^[일이삼사오육칠팔구십]{1,2}$/.test(w)&&w!==tk){const v=sino(w);return v<=max?v:null}
+  if(/^(일|이|삼|사|오|육|칠|팔|구|십)$/.test(w)){const v=sino(w);return v<=max?v:null}}
+ return null}
 function yn(text){const w=text.replace(/\s/g,'');if(/아니|없|안해|노|아뇨/.test(w))return false;if(/예|네|응|있|맞|그렇|yes/i.test(w))return true;return null}
 
 /* ---------- 몸 그림 ---------- */
@@ -381,7 +398,7 @@ function render(){if(location.hash.startsWith('#hep-'))return renderPatientView(
  const f={info:vInfo,hx:vHx,scr:vScr,dx:vDx,tx:vTx,sv:vSv,pg:vPg,hep:vHep,faq:vFaq}[tab];$('#main').innerHTML=(p.demo?`<p class="note">예시 환자 자료예요. 새 환자를 추가하면 그대로 쓰시면 돼요.</p>`:'')+f(p);after()}
 function after(){bindAnims();if(tab==='pg')drawPg();if(tab==='tx')initSig();if(tab==='hep'){drawQR();pushProgram(P());loadHepLogs(P())}micUI()}
 const segBtns=(name,opts,val)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-act="set" data-f="${name}" data-v="${esc(v)}" aria-pressed="${String(val)===String(v)}">${l}</button>`).join('')}</div>`;
-const nums=(name,val,max=10)=>`<div class="nums">${Array.from({length:max+1},(_,i)=>`<button type="button" data-act="set" data-f="${name}" data-v="${i}" aria-pressed="${val===i}">${i}</button>`).join('')}</div>`;
+const nums=(name,val,max=10)=>`<div class="nums">${Array.from({length:max+1},(_,i)=>`<button type="button" data-act="set" data-f="${name}" data-v="${i}" aria-pressed="${val===i}">${val===i?'✓ ':''}${i}</button>`).join('')}</div>`;
 
 function vInfo(p){return `<h2>환자 정보</h2><p class="mut">이름은 적지 않아요. 병원 환자 번호만 씁니다.</p>
 <div class="g2"><div class="card"><div class="grid">
@@ -484,7 +501,7 @@ ${run.rev.length?`<p class="alert">못 알아들은 문항 ${run.rev.map(i=>i+1)
 <p class="row" style="justify-content:center;margin-top:14px"><button class="pri" data-act="svsave">저장</button><button data-act="svstop">저장 안 함</button></p></div>`}
  const i=run.i,v=run.a[i];return `<h2>${T_.n} <span class="mut" style="font-size:16px">${i+1} / ${items.length}</span></h2>
 <div class="card qbox"><p class="mut">0 = ${T_.lo} · ${T_.max} = ${T_.hi}</p><p class="q">${esc(items[i])}</p>
-<div class="row" style="justify-content:center;margin:12px 0"><button class="spk mic" data-act="read">${ICON.spk}<span>다시 읽기</span></button>${micBtn('ans','대답 듣기')}</div><p class="heard" id="heard-ans">${esc(run.heard||'')}</p>
+<div class="row" style="justify-content:center;margin:12px 0"><button class="spk mic" data-act="read">${ICON.spk}<span>다시 읽기</span></button>${micBtn('ans','대답 듣기')}</div><p class="heard ${run.confirm?'ok':''}" id="heard-ans" style="${run.confirm?'font-weight:600':''}">${esc(run.heard||'')}</p>
 ${nums('ans',v,T_.max)}
 <p class="row" style="justify-content:center;margin-top:14px"><button data-act="prev" ${i?'':'disabled'}>이전</button><button data-act="skip">다음</button><button data-act="svstop">그만</button></p></div>`}
 
@@ -658,9 +675,9 @@ document.addEventListener('click',e=>{const mp=e.target.closest('[data-map]');if
  if(a==='svstart'){const tool=p.svTool||DX[p.dx].tool;run={tool,i:0,a:[],rev:[],items:TOOLS[tool].items||[],acts:[...(p.psfs||[])],heard:''};if(tool==='psfs'){run.stage='psfs';render();return}render();readQ();return}
  if(a==='psgo'){run.acts=[0,1,2].map(i=>(run.acts[i]||'').trim()||`활동 ${i+1}`);p.psfs=run.acts;run.items=run.acts.map(x=>`${x}을(를) 얼마나 할 수 있나요?`);run.stage=null;save();render();readQ();return}
  if(a==='read'){readQ();return}
- if(a==='prev'){run.i=Math.max(0,run.i-1);run.heard='';render();readQ();return}
- if(a==='skip'){if(run.a[run.i]==null){run.a[run.i]=0;run.rev.push(run.i)}run.i++;run.heard='';render();if(run.i<run.items.length)readQ();return}
- if(a==='svstop'){run=null;stopSpeak();render();return}
+ if(a==='prev'){clearTimeout(run.adv);run.confirm=false;run.i=Math.max(0,run.i-1);run.heard='';render();readQ();return}
+ if(a==='skip'){clearTimeout(run.adv);run.confirm=false;if(run.a[run.i]==null){run.a[run.i]=0;run.rev.push(run.i)}run.i++;run.heard='';render();if(run.i<run.items.length)readQ();return}
+ if(a==='svstop'){clearTimeout(run?.adv);run=null;stopSpeak();render();return}
  if(a==='svsave'){p.surveys.push({date:today(),tool:run.tool,a:run.a.map(x=>x??0),rev:run.rev});run=null;save();toast('설문을 저장했어요.');render();return}
  if(a==='ptmode'){showPt=!showPt;render();return}
  if(a==='hepT'){const k=b.dataset.k,i=p.hep.findIndex(h=>h.id===k);if(i>=0)p.hep.splice(i,1);else p.hep.push({id:k,sets:EX[k].sets,reps:EX[k].reps});save();pushProgram(p);render();return}
@@ -686,8 +703,9 @@ function micFor(k,b,p){
  if(k==='obj')return listen(k,t=>{parseObj(t,cur(p).soap.o);save();render()},b);
  if(k.startsWith('so-'))return listen(k,t=>{const f=k.slice(3),s=cur(p).soap;s[f]=t.trim();save();render()},b);
  if(k.startsWith('ps-'))return listen(k,t=>{run.acts[+k.slice(3)]=t;render()},b);
- if(k==='ans')return listen(k,t=>{run.heard='들은 말: '+t;const v=answerNum(t,TOOLS[run.tool].max);if(v==null){render();toast('숫자를 못 알아들었어요. 다시 말하거나 눌러 주세요.');return}answer(v)},b)}
-function answer(v){run.a[run.i]=v;run.rev=run.rev.filter(x=>x!==run.i);run.i++;run.heard='';render();if(run.i<run.items.length)setTimeout(readQ,250);else say('설문이 끝났습니다. 수고하셨어요.')}
+ if(k==='ans')return listen(k,t=>{run.heard='들은 말: '+t;const v=answerNum(t,TOOLS[run.tool].max);if(v==null){render();toast('숫자를 못 알아들었어요. 다시 말하거나 눌러 주세요.');return}answer(v,'들은 말: '+t)},b,t=>answerNum(t,TOOLS[run.tool].max)!=null)}
+function answer(v,src){const at=run.i;run.a[at]=v;run.rev=run.rev.filter(x=>x!==at);run.heard=(src?src+' → ':'')+`${v}점으로 기록했어요`;run.confirm=true;render();
+ clearTimeout(run.adv);run.adv=setTimeout(()=>{if(!run||run.i!==at)return;run.i++;run.heard='';run.confirm=false;render();if(run.i<run.items.length)readQ();else say('설문이 끝났습니다. 수고하셨어요.')},1400)}
 function readQ(){if(!run||run.i>=run.items.length)return;const T_=TOOLS[run.tool];const pre=run.i===0?`0점은 ${T_.lo}, ${T_.max}점은 ${T_.hi}입니다. `:'';say(`${pre}${run.i+1}번. ${run.items[run.i]}. 0에서 ${T_.max} 사이 숫자로 말씀해 주세요.`)}
 async function exportData(){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),name=`웨이브라이프-백업-${today()}.json`;const dl=await use('downloads');
  if(dl){try{await dl.save({filename:name,data:blob})}catch(e){toast('저장하지 않았어요.')}return}
